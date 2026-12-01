@@ -1,0 +1,2949 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="app-title">SMMS - স্মার্ট সদস্য ব্যবস্থাপনা সিস্টেম</title>
+    <link rel="icon" id="app-favicon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f172a'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='%2310b981' font-family='sans-serif' font-weight='bold'>S</text></svg>">
+    <!-- Google Fonts: Hind Siliguri & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- QR Code Generator Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #0f172a;       /* Navy Blue */
+            --primary-light: #1e293b;
+            --secondary: #10b981;     /* Emerald Green */
+            --secondary-dark: #059669;
+            --bg-body: #f1f5f9;       /* Light Gray */
+            --bg-card: #ffffff;       /* White */
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --radius: 10px;
+            --sidebar-width: 260px;
+        }
+
+        body.dark-mode {
+            --bg-body: #0b1120;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: background-color 0.3s, color 0.3s;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-body); }
+        ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
+
+        /* Utilities */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .text-center { text-align: center; }
+        .font-bold { font-weight: 700; }
+        .text-sm { font-size: 0.875rem; }
+        .text-xs { font-size: 0.75rem; }
+        .text-muted { color: var(--text-muted); }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.55rem 1rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background-color: var(--primary); color: #fff; }
+        .btn-primary:hover { background-color: var(--primary-light); }
+        .btn-secondary { background-color: var(--secondary); color: #fff; }
+        .btn-secondary:hover { background-color: var(--secondary-dark); }
+        .btn-danger { background-color: var(--danger); color: #fff; }
+        .btn-warning { background-color: var(--warning); color: #fff; }
+        .btn-info { background-color: var(--info); color: #fff; }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+        .btn-outline:hover { background: var(--bg-body); }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+
+        /* Forms */
+        .form-group { margin-bottom: 1rem; }
+        .form-label {
+            display: block;
+            margin-bottom: 0.35rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .form-control {
+            width: 100%;
+            padding: 0.6rem 0.85rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-control:focus { border-color: var(--secondary); }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.25rem;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Login Screen */
+        #login-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%);
+            padding: 1rem;
+        }
+        .login-box {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 420px;
+            padding: 2.5rem 2rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        .login-logo {
+            width: 70px;
+            height: 70px;
+            background: var(--primary);
+            color: var(--secondary);
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        .login-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .password-wrapper { position: relative; }
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        .demo-disclaimer {
+            margin-top: 1.5rem;
+            padding: 0.75rem;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-align: left;
+        }
+
+        /* Main App Layout */
+        #app-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--primary);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-header {
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--secondary);
+            color: #fff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .sidebar-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 0.75rem;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 1rem;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 0.25rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .nav-item:hover, .nav-item.active {
+            background-color: var(--secondary);
+            color: #fff;
+        }
+        .nav-item i { width: 20px; text-align: center; }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            width: calc(100% - var(--sidebar-width));
+        }
+
+        /* Topbar */
+        .topbar {
+            background-color: var(--bg-card);
+            padding: 0.85rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+        }
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+
+        /* Urgent Notice Banner */
+        .urgent-banner {
+            background: linear-gradient(90deg, #dc2626, #b91c1c);
+            color: #fff;
+            padding: 0.6rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        /* Workspace */
+        .workspace {
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        /* Stat Cards */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.25rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-3px); border-color: var(--secondary); }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        th {
+            background-color: var(--bg-body);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        tr:hover { background-color: rgba(16, 185, 129, 0.04); }
+
+        /* Badges */
+        .badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-success { background: rgba(16, 185, 129, 0.15); color: #059669; }
+        .badge-danger { background: rgba(239, 68, 68, 0.15); color: #dc2626; }
+        .badge-warning { background: rgba(245, 158, 11, 0.15); color: #d97706; }
+        .badge-info { background: rgba(59, 130, 246, 0.15); color: #2563eb; }
+
+        /* Member Card Grid */
+        .member-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 1rem;
+        }
+        .member-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        .member-avatar {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--secondary);
+            margin-bottom: 0.75rem;
+            background: var(--bg-body);
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1rem;
+        }
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        .modal-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+
+        /* Toast Notification */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .toast {
+            background: var(--primary);
+            color: #fff;
+            padding: 0.85rem 1.25rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            border-left: 4px solid var(--secondary);
+            animation: slideIn 0.3s ease;
+            font-size: 0.9rem;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ID Card Styling */
+        .id-card-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            justify-content: center;
+        }
+        .id-card {
+            width: 220px;
+            height: 340px;
+            border-radius: 12px;
+            background: #fff;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            page-break-inside: avoid;
+        }
+        .id-card-header {
+            background: var(--primary);
+            color: #fff;
+            padding: 10px;
+            text-align: center;
+            border-bottom: 3px solid var(--secondary);
+        }
+        .id-card-body {
+            padding: 12px;
+            text-align: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .id-card-photo {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--secondary);
+            margin-bottom: 8px;
+        }
+        .id-card-footer {
+            background: #f1f5f9;
+            padding: 6px;
+            text-align: center;
+            font-size: 0.7rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* CV Template */
+        .cv-sheet {
+            background: #fff;
+            color: #1e293b;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1px solid #cbd5e1;
+            box-shadow: var(--shadow);
+        }
+        .cv-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .cv-section-title {
+            background: #f1f5f9;
+            color: var(--primary);
+            padding: 0.4rem 0.75rem;
+            font-weight: 700;
+            border-left: 4px solid var(--secondary);
+            margin: 1.25rem 0 0.75rem 0;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding: 1rem 1.5rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive Mobile Navigation */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        /* Print Media Query */
+        @media print {
+            body { background: #fff !important; color: #000 !important; }
+            .sidebar, .topbar, .urgent-banner, footer, .no-print, .btn, .modal-header, .modal-footer {
+                display: none !important;
+            }
+            .main-content { margin-left: 0 !important; width: 100% !important; }
+            .workspace { padding: 0 !important; }
+            .card { box-shadow: none !important; border: none !important; padding: 0 !important; }
+            #print-area-container { display: block !important; }
+            body.printing-modal #app-wrapper { display: none !important; }
+            body.printing-modal .modal-backdrop { position: static; background: none; padding: 0; }
+            body.printing-modal .modal-content { max-height: none; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== LOGIN SCREEN ==================== -->
+    <div id="login-screen">
+        <div class="login-box">
+            <div class="login-logo" id="login-logo-box">S</div>
+            <h2 id="login-app-name" style="color: var(--primary); margin-bottom: 0.25rem;">SMART MEMBER MANAGEMENT SYSTEM</h2>
+            <p id="login-tagline" class="text-muted text-sm mb-4">সকল সদস্য, সকল তথ্য, এক প্ল্যাটফর্মে।</p>
+
+            <form id="login-form">
+                <div class="form-group text-left">
+                    <label class="form-label">সিস্টেম পাসওয়ার্ড (Shared Password)</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="login-password" class="form-control" placeholder="পাসওয়ার্ড লিখুন (যেমন: SMMS@2027)" required>
+                        <button type="button" class="password-toggle" id="toggle-login-pwd" title="Show/Hide Password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <p id="login-error" class="text-xs mb-2 hidden" style="color: var(--danger); font-weight: 600;">
+                    <i class="fas fa-exclamation-circle"></i> ভুল পাসওয়ার্ড! অনুগ্রহ করে সঠিক পাসওয়ার্ড দিন।
+                </p>
+                <button type="submit" class="btn btn-secondary" style="width: 100%; padding: 0.75rem; font-size: 1rem;">
+                    <i class="fas fa-sign-in-alt"></i> প্রবেশ করুন (Login)
+                </button>
+            </form>
+
+            <div class="demo-disclaimer">
+                <strong><i class="fas fa-shield-alt"></i> নিরাপত্তা নোট:</strong> এটি একটি Client-side Offline/IndexedDB সংস্করণ। ডেটা আপনার ব্রাউজারে সংরক্ষিত থাকে। বাস্তব সংবেদনশীল তথ্যের সুরক্ষার জন্য পরবর্তীতে Server-side (যেমন: Supabase) অথেনটিকেশন যুক্ত করা যাবে।
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APPLICATION ==================== -->
+    <div id="app-wrapper" class="hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo" id="sidebar-logo-box">S</div>
+                <div style="overflow: hidden;">
+                    <div id="sidebar-short-name" class="font-bold" style="font-size: 1.1rem; line-height: 1.2;">SMMS</div>
+                    <div id="sidebar-bn-name" class="text-xs" style="color: #94a3b8; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">স্মার্ট সদস্য ব্যবস্থাপনা</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" id="sidebar-nav">
+                <a class="nav-item active" data-module="dashboard"><i class="fas fa-th-large"></i> Dashboard (ড্যাশবোর্ড)</a>
+                <a class="nav-item" data-module="members"><i class="fas fa-users"></i> Members (সদস্যবৃন্দ)</a>
+                <a class="nav-item" data-module="teams"><i class="fas fa-people-group"></i> Teams (টিম)</a>
+                <a class="nav-item" data-module="committees"><i class="fas fa-sitemap"></i> Committees (কমিটি)</a>
+                <a class="nav-item" data-module="id-cv"><i class="fas fa-id-card"></i> ID Card & CV</a>
+                <a class="nav-item" data-module="print-center"><i class="fas fa-print"></i> Print Center</a>
+                <a class="nav-item" data-module="ansar-vdp"><i class="fas fa-shield-halved"></i> Ansar & VDP</a>
+                <a class="nav-item" data-module="notices"><i class="fas fa-bullhorn"></i> Notice Board (নোটিশ)</a>
+                <a class="nav-item" data-module="reports"><i class="fas fa-chart-pie"></i> Reports (রিপোর্ট)</a>
+                <a class="nav-item" data-module="notes"><i class="fas fa-sticky-note"></i> Notes (নোটস)</a>
+                <a class="nav-item" data-module="custom-fields"><i class="fas fa-sliders-h"></i> Custom Fields</a>
+                <a class="nav-item" data-module="profile"><i class="fas fa-user-circle"></i> Profile (প্রোফাইল)</a>
+                <a class="nav-item" data-module="settings"><i class="fas fa-cog"></i> Settings (সেটিংস)</a>
+            </nav>
+
+            <div style="padding: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                <button id="logout-btn" class="btn btn-danger" style="width: 100%;">
+                    <i class="fas fa-sign-out-alt"></i> লগআউট (Logout)
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="flex items-center gap-3">
+                    <button class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></button>
+                    <h3 id="topbar-module-title" style="font-size: 1.15rem;">Dashboard</h3>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Organization Switcher -->
+                    <select id="active-org-select" class="form-control" style="width: auto; padding: 0.35rem 0.6rem; font-size: 0.85rem;" title="সংগঠন পরিবর্তন করুন"></select>
+
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle-btn" class="btn btn-outline btn-sm" title="Dark/Light Mode">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Urgent Notice Banner -->
+            <div id="urgent-notice-bar" class="urgent-banner hidden">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong id="urgent-notice-title">জরুরি নোটিশ:</strong>
+                    <span id="urgent-notice-text"></span>
+                </div>
+                <button class="btn btn-sm" style="background: rgba(255,255,255,0.2); color: #fff;" onclick="App.navigate('notices')">বিস্তারিত</button>
+            </div>
+
+            <!-- Dynamic Workspace -->
+            <main class="workspace" id="workspace">
+                <!-- Modules will be rendered here dynamically -->
+            </main>
+
+            <!-- Footer -->
+            <footer>
+                <strong>SMART MEMBER MANAGEMENT SYSTEM (SMMS)</strong> — Developed for Member Management |
+                Website: <a href="https://salmanfarshi1630.github.io/" target="_blank" style="color: var(--secondary); text-decoration: none;">https://salmanfarshi1630.github.io/</a>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Reusable Modal -->
+    <div id="app-modal" class="modal-backdrop hidden">
+        <div class="modal-content" id="modal-container">
+            <div class="modal-header">
+                <h3 id="modal-title">Modal Title</h3>
+                <button class="btn btn-outline btn-sm" onclick="UI.closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer" id="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- ==================== JAVASCRIPT ARCHITECTURE ==================== -->
+    <script>
+        /**
+         * 1. MODULAR STORAGE LAYER (IndexedDB + Future Supabase Ready Adapter)
+         */
+        const DB_NAME = 'SMMS_Database_v1';
+        const DB_VERSION = 1;
+        const STORES = [
+            'members', 'teams', 'committees', 'notices',
+            'notes', 'organizations', 'ansar_vdp', 'custom_fields',
+            'settings', 'activity_logs'
+        ];
+
+        const StorageAdapter = {
+            db: null,
+
+            async init() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(DB_NAME, DB_VERSION);
+                    request.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        STORES.forEach(store => {
+                            if (!db.objectStoreNames.contains(store)) {
+                                db.createObjectStore(store, { keyPath: 'id' });
+                            }
+                        });
+                    };
+                    request.onsuccess = (e) => {
+                        this.db = e.target.result;
+                        resolve(this.db);
+                    };
+                    request.onerror = (e) => {
+                        console.error('IndexedDB Error:', e.target.error);
+                        UI.toast('ডেটাবেজ চালু করতে সমস্যা হয়েছে!', 'error');
+                        reject(e.target.error);
+                    };
+                });
+            },
+
+            async getAll(storeName) {
+                return new Promise((resolve, reject) => {
+                    const tx = this.db.transaction(storeName, 'readonly');
+                    const store = tx.objectStore(storeName);
+                    const req = store.getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => reject(req.error);
+                });
+            },
+
+            async getById(storeName, id) {
+                return new Promise((resolve, reject) => {
+                    const tx = this.db.transaction(storeName, 'readonly');
+                    const store = tx.objectStore(storeName);
+                    const req = store.get(id);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            },
+
+            async put(storeName, data) {
+                return new Promise((resolve, reject) => {
+                    const tx = this.db.transaction(storeName, 'readwrite');
+                    const store = tx.objectStore(storeName);
+                    const req = store.put(data);
+                    req.onsuccess = () => resolve(data);
+                    req.onerror = () => reject(req.error);
+                });
+            },
+
+            async delete(storeName, id) {
+                return new Promise((resolve, reject) => {
+                    const tx = this.db.transaction(storeName, 'readwrite');
+                    const store = tx.objectStore(storeName);
+                    const req = store.delete(id);
+                    req.onsuccess = () => resolve(true);
+                    req.onerror = () => reject(req.error);
+                });
+            },
+
+            async clearStore(storeName) {
+                return new Promise((resolve, reject) => {
+                    const tx = this.db.transaction(storeName, 'readwrite');
+                    const store = tx.objectStore(storeName);
+                    const req = store.clear();
+                    req.onsuccess = () => resolve(true);
+                    req.onerror = () => reject(req.error);
+                });
+            }
+        };
+
+        /**
+         * 2. APPLICATION STATE & DEFAULT CONFIGURATION
+         */
+        const AppState = {
+            currentModule: 'dashboard',
+            activeOrgId: 'org_default',
+            settings: {
+                id: 'app_settings',
+                appName: 'SMART MEMBER MANAGEMENT SYSTEM',
+                shortName: 'SMMS',
+                bnName: 'স্মার্ট সদস্য ব্যবস্থাপনা সিস্টেম',
+                tagline: 'সকল সদস্য, সকল তথ্য, এক প্ল্যাটফর্মে।',
+                enTagline: 'One Platform, Complete Management.',
+                website: 'https://salmanfarshi1630.github.io/',
+                primaryColor: '#0f172a',
+                secondaryColor: '#10b981',
+                darkMode: false,
+                sharedPassword: 'SMMS@2027',
+                logo: '',
+                adminProfile: {
+                    name: 'সিস্টেম অ্যাডমিন',
+                    bio: 'সংগঠন ও সদস্য ব্যবস্থাপক',
+                    phone: '01700000000',
+                    email: 'admin@smms.local',
+                    photo: ''
+                }
+            },
+            data: {
+                organizations: [],
+                members: [],
+                teams: [],
+                committees: [],
+                notices: [],
+                notes: [],
+                ansar_vdp: [],
+                custom_fields: [],
+                activity_logs: []
+            }
+        };
+
+        /**
+         * 3. UI HELPERS (Modal, Toast, Image Compression, Utilities)
+         */
+        const UI = {
+            toast(msg) {
+                const container = document.getElementById('toast-container');
+                const el = document.createElement('div');
+                el.className = 'toast';
+                el.innerHTML = `<i class="fas fa-check-circle" style="color: var(--secondary); margin-right: 6px;"></i> ${msg}`;
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 3500);
+            },
+
+            openModal(title, bodyHTML, footerHTML = '', maxWidth = '800px') {
+                document.getElementById('modal-title').innerHTML = title;
+                document.getElementById('modal-body').innerHTML = bodyHTML;
+                document.getElementById('modal-footer').innerHTML = footerHTML;
+                document.getElementById('modal-container').style.maxWidth = maxWidth;
+                document.getElementById('app-modal').classList.remove('hidden');
+            },
+
+            closeModal() {
+                document.getElementById('app-modal').classList.add('hidden');
+                document.body.classList.remove('printing-modal');
+            },
+
+            generateId(prefix = 'ID') {
+                return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+            },
+
+            formatDate(dateStr) {
+                if (!dateStr) return '-';
+                return new Date(dateStr).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric' });
+            },
+
+            calculateAge(dob) {
+                if (!dob) return '';
+                const diff = Date.now() - new Date(dob).getTime();
+                const ageDate = new Date(diff);
+                return Math.abs(ageDate.getUTCFullYear() - 1970);
+            },
+
+            readImageAsBase64(file, maxWidth = 400) {
+                return new Promise((resolve) => {
+                    if (!file) return resolve('');
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            let w = img.width, h = img.height;
+                            if (w > maxWidth) {
+                                h = Math.round((h * maxWidth) / w);
+                                w = maxWidth;
+                            }
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, w, h);
+                            resolve(canvas.toDataURL('image/jpeg', 0.8));
+                        };
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            },
+
+            getDefaultAvatar(name = 'M') {
+                const letter = (name || 'M').charAt(0).toUpperCase();
+                return `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23cbd5e1'/><text x='50' y='65' font-size='45' text-anchor='middle' fill='%23334155' font-family='sans-serif' font-weight='bold'>${letter}</text></svg>`;
+            }
+        };
+
+        /**
+         * 4. CORE APPLICATION CONTROLLER
+         */
+        const App = {
+            async boot() {
+                await StorageAdapter.init();
+                await this.loadSettingsAndSeed();
+                this.applyBranding();
+                this.setupAuth();
+                this.setupNavigation();
+            },
+
+            async loadSettingsAndSeed() {
+                const savedSettings = await StorageAdapter.getById('settings', 'app_settings');
+                if (savedSettings) {
+                    AppState.settings = { ...AppState.settings, ...savedSettings };
+                } else {
+                    await StorageAdapter.put('settings', AppState.settings);
+                }
+
+                // Load all stores
+                for (const store of STORES) {
+                    if (store !== 'settings') {
+                        AppState.data[store] = await StorageAdapter.getAll(store);
+                    }
+                }
+
+                // Seed initial organization & demo data if completely empty
+                if (AppState.data.organizations.length === 0) {
+                    await this.seedDemoData();
+                }
+
+                const savedOrg = localStorage.getItem('smms_active_org');
+                if (savedOrg && AppState.data.organizations.some(o => o.id === savedOrg)) {
+                    AppState.activeOrgId = savedOrg;
+                } else {
+                    AppState.activeOrgId = AppState.data.organizations[0].id;
+                }
+            },
+
+            async seedDemoData() {
+                const defaultOrg = {
+                    id: 'org_default',
+                    name: 'আদর্শ যুব ও সমাজকল্যাণ সংঘ',
+                    address: 'নরসিংদী সদর, নরসিংদী',
+                    phone: '01711000000',
+                    createdAt: new Date().toISOString()
+                };
+                await StorageAdapter.put('organizations', defaultOrg);
+
+                const demoMembers = [
+                    {
+                        id: 'MEM-2026-001',
+                        orgId: 'org_default',
+                        bnName: 'সালমান ফারসি',
+                        enName: 'Salman Farshi',
+                        fatherName: 'মোঃ আব্দুল করিম',
+                        motherName: 'রাহেলা বেগম',
+                        dob: '1998-05-15',
+                        age: 28,
+                        gender: 'পুরুষ',
+                        bloodGroup: 'O+',
+                        nationality: 'বাংলাদেশী',
+                        mobile: '01712345678',
+                        altMobile: '',
+                        whatsapp: '01712345678',
+                        email: 'salman@example.com',
+                        emergencyContact: '01812345678',
+                        permAddress: { div: 'ঢাকা', dist: 'নরসিংদী', upazila: 'নরসিংদী সদর', union: 'চিনিশপুর', ward: '০৪', village: 'চিনিশপুর', post: 'নরসিংদী', postcode: '1600' },
+                        currAddress: { div: 'ঢাকা', dist: 'নরসিংদী', upazila: 'নরসিংদী সদর', union: 'চিনিশপুর', ward: '০৪', village: 'চিনিশপুর', post: 'নরসিংদী', postcode: '1600' },
+                        education: 'বিএসসি ইঞ্জিনিয়ারিং',
+                        institute: 'ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি',
+                        classYear: 'স্নাতক',
+                        profession: 'সফটওয়্যার ডেভেলপার',
+                        workplace: 'ঢাকা',
+                        designation: 'সভাপতি',
+                        memberType: 'কার্যকরী সদস্য',
+                        responsibility: 'সার্বিক পরিচালনা',
+                        joinDate: '2024-01-01',
+                        status: 'Active',
+                        photo: '',
+                        customValues: {}
+                    },
+                    {
+                        id: 'MEM-2026-002',
+                        orgId: 'org_default',
+                        bnName: 'তানভীর আহমেদ',
+                        enName: 'Tanvir Ahmed',
+                        fatherName: 'মোঃ রফিকুল ইসলাম',
+                        motherName: 'সালমা আক্তার',
+                        dob: '2000-08-20',
+                        age: 26,
+                        gender: 'পুরুষ',
+                        bloodGroup: 'A+',
+                        nationality: 'বাংলাদেশী',
+                        mobile: '01911223344',
+                        altMobile: '',
+                        whatsapp: '01911223344',
+                        email: 'tanvir@example.com',
+                        emergencyContact: '01799887766',
+                        permAddress: { div: 'ঢাকা', dist: 'নরসিংদী', upazila: 'শিবপুর', union: 'পুটিয়া', ward: '০২', village: 'পুটিয়া', post: 'শিবপুর', postcode: '1620' },
+                        currAddress: { div: 'ঢাকা', dist: 'নরসিংদী', upazila: 'শিবপুর', union: 'পুটিয়া', ward: '০২', village: 'পুটিয়া', post: 'শিবপুর', postcode: '1620' },
+                        education: 'অনার্স (অর্থনীতি)',
+                        institute: 'নরসিংদী সরকারি কলেজ',
+                        classYear: '৪র্থ বর্ষ',
+                        profession: 'শিক্ষার্থী',
+                        workplace: 'নরসিংদী',
+                        designation: 'সাধারণ সম্পাদক',
+                        memberType: 'কার্যকরী সদস্য',
+                        responsibility: 'দাপ্তরিক ও সাংগঠনিক কার্যক্রম',
+                        joinDate: '2024-02-10',
+                        status: 'Active',
+                        photo: '',
+                        customValues: {}
+                    }
+                ];
+
+                for (const m of demoMembers) await StorageAdapter.put('members', m);
+
+                const demoNotice = {
+                    id: UI.generateId('NOT'),
+                    orgId: 'org_default',
+                    title: 'মাসিক সাধারণ সভা ও রক্তদান কর্মসূচি',
+                    type: 'জরুরি নোটিশ',
+                    date: new Date().toISOString().split('T')[0],
+                    time: 'বিকেল ৪:০০ ঘটিকা',
+                    location: 'সংগঠনের অস্থায়ী কার্যালয়',
+                    details: 'আগামী শুক্রবার বিকেল ৪টায় সংগঠনের সকল সদস্যদের উপস্থিতি একান্তভাবে কাম্য।',
+                    isUrgent: true,
+                    createdAt: new Date().toISOString()
+                };
+                await StorageAdapter.put('notices', demoNotice);
+
+                // Reload data into state
+                for (const store of STORES) {
+                    if (store !== 'settings') AppState.data[store] = await StorageAdapter.getAll(store);
+                }
+            },
+
+            applyBranding() {
+                const s = AppState.settings;
+                document.documentElement.style.setProperty('--primary', s.primaryColor);
+                document.documentElement.style.setProperty('--secondary', s.secondaryColor);
+                if (s.darkMode) document.body.classList.add('dark-mode');
+                else document.body.classList.remove('dark-mode');
+
+                document.title = `${s.shortName} - ${s.bnName}`;
+                document.getElementById('login-app-name').textContent = s.appName;
+                document.getElementById('login-tagline').textContent = s.tagline;
+                document.getElementById('sidebar-short-name').textContent = s.shortName;
+                document.getElementById('sidebar-bn-name').textContent = s.bnName;
+
+                if (s.logo) {
+                    document.getElementById('login-logo-box').innerHTML = `<img src="${s.logo}" alt="Logo">`;
+                    document.getElementById('sidebar-logo-box').innerHTML = `<img src="${s.logo}" alt="Logo">`;
+                }
+
+                this.renderOrgSelector();
+                this.renderUrgentBanner();
+            },
+
+            renderOrgSelector() {
+                const select = document.getElementById('active-org-select');
+                select.innerHTML = AppState.data.organizations.map(org =>
+                    `<option value="${org.id}" ${org.id === AppState.activeOrgId ? 'selected' : ''}>${org.name}</option>`
+                ).join('');
+                select.onchange = (e) => {
+                    AppState.activeOrgId = e.target.value;
+                    localStorage.setItem('smms_active_org', AppState.activeOrgId);
+                    this.renderUrgentBanner();
+                    this.navigate(AppState.currentModule);
+                    UI.toast('সংগঠন পরিবর্তন করা হয়েছে');
+                };
+            },
+
+            renderUrgentBanner() {
+                const urgent = AppState.data.notices.find(n => n.orgId === AppState.activeOrgId && n.isUrgent);
+                const bar = document.getElementById('urgent-notice-bar');
+                if (urgent) {
+                    document.getElementById('urgent-notice-title').textContent = urgent.title + ':';
+                    document.getElementById('urgent-notice-text').textContent = urgent.details;
+                    bar.classList.remove('hidden');
+                } else {
+                    bar.classList.add('hidden');
+                }
+            },
+
+            setupAuth() {
+                const loginScreen = document.getElementById('login-screen');
+                const appWrapper = document.getElementById('app-wrapper');
+                const pwdInput = document.getElementById('login-password');
+                const toggleBtn = document.getElementById('toggle-login-pwd');
+
+                // Check active session
+                if (sessionStorage.getItem('smms_authenticated') === 'true') {
+                    loginScreen.classList.add('hidden');
+                    appWrapper.classList.remove('hidden');
+                    this.navigate('dashboard');
+                }
+
+                toggleBtn.onclick = () => {
+                    const isPwd = pwdInput.type === 'password';
+                    pwdInput.type = isPwd ? 'text' : 'password';
+                    toggleBtn.innerHTML = isPwd ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+                };
+
+                document.getElementById('login-form').onsubmit = async (e) => {
+                    e.preventDefault();
+                    const entered = pwdInput.value;
+                    if (entered === AppState.settings.sharedPassword) {
+                        sessionStorage.setItem('smms_authenticated', 'true');
+                        document.getElementById('login-error').classList.add('hidden');
+                        loginScreen.classList.add('hidden');
+                        appWrapper.classList.remove('hidden');
+                        await this.logActivity('সিস্টেমে লগইন করা হয়েছে');
+                        this.navigate('dashboard');
+                        UI.toast('স্বাগতম! সফলভাবে লগইন হয়েছে।');
+                    } else {
+                        document.getElementById('login-error').classList.remove('hidden');
+                    }
+                };
+
+                document.getElementById('logout-btn').onclick = async () => {
+                    await this.logActivity('সিস্টেম থেকে লগআউট করা হয়েছে');
+                    sessionStorage.removeItem('smms_authenticated');
+                    pwdInput.value = '';
+                    appWrapper.classList.add('hidden');
+                    loginScreen.classList.remove('hidden');
+                    UI.toast('সফলভাবে লগআউট হয়েছে');
+                };
+            },
+
+            setupNavigation() {
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.onclick = () => {
+                        const mod = item.getAttribute('data-module');
+                        this.navigate(mod);
+                        document.getElementById('sidebar').classList.remove('open');
+                    };
+                });
+
+                document.getElementById('menu-toggle').onclick = () => {
+                    document.getElementById('sidebar').classList.toggle('open');
+                };
+
+                document.getElementById('theme-toggle-btn').onclick = async () => {
+                    AppState.settings.darkMode = !AppState.settings.darkMode;
+                    await StorageAdapter.put('settings', AppState.settings);
+                    this.applyBranding();
+                };
+            },
+
+            async logActivity(action) {
+                const log = {
+                    id: UI.generateId('LOG'),
+                    orgId: AppState.activeOrgId,
+                    action,
+                    timestamp: new Date().toISOString()
+                };
+                await StorageAdapter.put('activity_logs', log);
+                AppState.data.activity_logs.unshift(log);
+            },
+
+            getOrgData(store) {
+                return AppState.data[store].filter(item => item.orgId === AppState.activeOrgId);
+            },
+
+            navigate(moduleName) {
+                AppState.currentModule = moduleName;
+                document.querySelectorAll('.nav-item').forEach(el => {
+                    el.classList.toggle('active', el.getAttribute('data-module') === moduleName);
+                });
+
+                const titles = {
+                    'dashboard': 'Dashboard (ড্যাশবোর্ড)',
+                    'members': 'Member Directory & Management (সদস্য ব্যবস্থাপনা)',
+                    'teams': 'Team Management (টিম ব্যবস্থাপনা)',
+                    'committees': 'Committee Management (কমিটি ব্যবস্থাপনা)',
+                    'id-cv': 'ID Card & CV Generator',
+                    'print-center': 'Universal Print Center',
+                    'ansar-vdp': 'Ansar & VDP Workspace',
+                    'notices': 'Notice Board (নোটিশ বোর্ড)',
+                    'reports': 'Reports & Analytics (রিপোর্ট)',
+                    'notes': 'Personal & Organizational Notes (নোটস)',
+                    'custom-fields': 'Custom Field Builder',
+                    'profile': 'User Profile (প্রোফাইল)',
+                    'settings': 'System Settings & Backup (সেটিংস)'
+                };
+                document.getElementById('topbar-module-title').textContent = titles[moduleName] || moduleName;
+
+                const workspace = document.getElementById('workspace');
+                switch (moduleName) {
+                    case 'dashboard': Modules.renderDashboard(workspace); break;
+                    case 'members': Modules.renderMembers(workspace); break;
+                    case 'teams': Modules.renderTeams(workspace); break;
+                    case 'committees': Modules.renderCommittees(workspace); break;
+                    case 'id-cv': Modules.renderIdCv(workspace); break;
+                    case 'print-center': Modules.renderPrintCenter(workspace); break;
+                    case 'ansar-vdp': Modules.renderAnsarVdp(workspace); break;
+                    case 'notices': Modules.renderNotices(workspace); break;
+                    case 'reports': Modules.renderReports(workspace); break;
+                    case 'notes': Modules.renderNotes(workspace); break;
+                    case 'custom-fields': Modules.renderCustomFields(workspace); break;
+                    case 'profile': Modules.renderProfile(workspace); break;
+                    case 'settings': Modules.renderSettings(workspace); break;
+                }
+            }
+        };
+
+        /**
+         * 5. ALL FUNCTIONAL MODULES
+         */
+        const Modules = {
+            /* ---------------- 5.1 DASHBOARD ---------------- */
+            renderDashboard(container) {
+                const members = App.getOrgData('members');
+                const activeMembers = members.filter(m => m.status === 'Active');
+                const inactiveMembers = members.filter(m => m.status !== 'Active');
+                const teams = App.getOrgData('teams');
+                const committees = App.getOrgData('committees');
+                const notices = App.getOrgData('notices');
+                const logs = App.getOrgData('activity_logs').slice(0, 6);
+
+                container.innerHTML = `
+                    <!-- Quick Actions -->
+                    <div class="card mb-4 flex items-center justify-between" style="flex-wrap: wrap; gap: 0.75rem;">
+                        <div>
+                            <h4 class="font-bold">দ্রুত কার্যক্রম (Quick Actions)</h4>
+                            <p class="text-xs text-muted">এক ক্লিকেই নতুন তথ্য যুক্ত করুন</p>
+                        </div>
+                        <div class="flex gap-2" style="flex-wrap: wrap;">
+                            <button class="btn btn-secondary btn-sm" onclick="Modules.openMemberForm()"><i class="fas fa-user-plus"></i> নতুন সদস্য</button>
+                            <button class="btn btn-primary btn-sm" onclick="App.navigate('teams')"><i class="fas fa-users"></i> নতুন টিম</button>
+                            <button class="btn btn-info btn-sm" onclick="App.navigate('notices')"><i class="fas fa-bullhorn"></i> নোটিশ তৈরি</button>
+                            <button class="btn btn-outline btn-sm" onclick="App.navigate('id-cv')"><i class="fas fa-id-card"></i> ID Card / CV</button>
+                            <button class="btn btn-outline btn-sm" onclick="App.navigate('print-center')"><i class="fas fa-print"></i> প্রিন্ট সেন্টার</button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="stat-grid">
+                        <div class="stat-card" onclick="App.navigate('members')">
+                            <div>
+                                <div class="text-muted text-sm">মোট সদস্য</div>
+                                <h2 class="font-bold" style="font-size: 1.8rem;">${members.length}</h2>
+                            </div>
+                            <div class="stat-icon" style="background: rgba(59,130,246,0.15); color: #3b82f6;"><i class="fas fa-users"></i></div>
+                        </div>
+                        <div class="stat-card" onclick="App.navigate('members')">
+                            <div>
+                                <div class="text-muted text-sm">সক্রিয় সদস্য</div>
+                                <h2 class="font-bold" style="font-size: 1.8rem; color: var(--secondary);">${activeMembers.length}</h2>
+                            </div>
+                            <div class="stat-icon" style="background: rgba(16,185,129,0.15); color: #10b981;"><i class="fas fa-user-check"></i></div>
+                        </div>
+                        <div class="stat-card" onclick="App.navigate('members')">
+                            <div>
+                                <div class="text-muted text-sm">নিষ্ক্রিয় সদস্য</div>
+                                <h2 class="font-bold" style="font-size: 1.8rem; color: var(--danger);">${inactiveMembers.length}</h2>
+                            </div>
+                            <div class="stat-icon" style="background: rgba(239,68,68,0.15); color: #ef4444;"><i class="fas fa-user-times"></i></div>
+                        </div>
+                        <div class="stat-card" onclick="App.navigate('teams')">
+                            <div>
+                                <div class="text-muted text-sm">মোট টিম</div>
+                                <h2 class="font-bold" style="font-size: 1.8rem;">${teams.length}</h2>
+                            </div>
+                            <div class="stat-icon" style="background: rgba(245,158,11,0.15); color: #f59e0b;"><i class="fas fa-people-group"></i></div>
+                        </div>
+                        <div class="stat-card" onclick="App.navigate('committees')">
+                            <div>
+                                <div class="text-muted text-sm">মোট কমিটি</div>
+                                <h2 class="font-bold" style="font-size: 1.8rem;">${committees.length}</h2>
+                            </div>
+                            <div class="stat-icon" style="background: rgba(139,92,246,0.15); color: #8b5cf6;"><i class="fas fa-sitemap"></i></div>
+                        </div>
+                        <div class="stat-card" onclick="App.navigate('settings')">
+                            <div>
+                                <div class="text-muted text-sm">মোট সংগঠন</div>
+                                <h2 class="font-bold" style="font-size: 1.8rem;">${AppState.data.organizations.length}</h2>
+                            </div>
+                            <div class="stat-icon" style="background: rgba(20,184,166,0.15); color: #14b8a6;"><i class="fas fa-building"></i></div>
+                        </div>
+                        <div class="stat-card" onclick="App.navigate('notices')">
+                            <div>
+                                <div class="text-muted text-sm">মোট নোটিশ</div>
+                                <h2 class="font-bold" style="font-size: 1.8rem;">${notices.length}</h2>
+                            </div>
+                            <div class="stat-icon" style="background: rgba(236,72,153,0.15); color: #ec4899;"><i class="fas fa-bullhorn"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <!-- Recent Members -->
+                        <div class="card">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="font-bold"><i class="fas fa-user-clock text-muted"></i> সাম্প্রতিক সদস্যবৃন্দ</h4>
+                                <button class="btn btn-outline btn-sm" onclick="App.navigate('members')">সব দেখুন</button>
+                            </div>
+                            ${members.length === 0 ? '<p class="text-muted text-sm">কোনো সদস্য যুক্ত করা হয়নি।</p>' : `
+                            <div class="table-responsive">
+                                <table>
+                                    <thead><tr><th>নাম</th><th>পদবি</th><th>রক্ত</th><th>মোবাইল</th></tr></thead>
+                                    <tbody>
+                                        ${members.slice(-5).reverse().map(m => `
+                                            <tr style="cursor:pointer;" onclick="Modules.viewMemberProfile('${m.id}')">
+                                                <td><strong>${m.bnName}</strong><br><span class="text-xs text-muted">${m.id}</span></td>
+                                                <td>${m.designation || '-'}</td>
+                                                <td><span class="badge badge-danger">${m.bloodGroup || '-'}</span></td>
+                                                <td>${m.mobile}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>`}
+                        </div>
+
+                        <!-- Recent Activities & Notices -->
+                        <div class="card">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="font-bold"><i class="fas fa-history text-muted"></i> সাম্প্রতিক কার্যক্রম</h4>
+                            </div>
+                            ${logs.length === 0 ? '<p class="text-muted text-sm">কোনো লগ পাওয়া যায়নি।</p>' : `
+                            <ul style="list-style: none;">
+                                ${logs.map(l => `
+                                    <li style="padding: 0.6rem 0; border-bottom: 1px solid var(--border-color); font-size: 0.88rem;">
+                                        <i class="fas fa-circle" style="font-size: 0.5rem; color: var(--secondary); margin-right: 6px;"></i>
+                                        ${l.action}
+                                        <span class="text-xs text-muted" style="float:right;">${new Date(l.timestamp).toLocaleTimeString('bn-BD', {hour: '2-digit', minute:'2-digit'})}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>`}
+                        </div>
+                    </div>
+                `;
+            },
+
+            /* ---------------- 5.2 MEMBER MANAGEMENT & DIRECTORY ---------------- */
+            memberViewMode: 'table',
+            memberSearch: '',
+            memberBloodFilter: '',
+            memberStatusFilter: '',
+
+            renderMembers(container) {
+                let members = App.getOrgData('members');
+
+                // Filtering
+                if (this.memberSearch) {
+                    const q = this.memberSearch.toLowerCase();
+                    members = members.filter(m =>
+                        (m.bnName && m.bnName.toLowerCase().includes(q)) ||
+                        (m.enName && m.enName.toLowerCase().includes(q)) ||
+                        (m.id && m.id.toLowerCase().includes(q)) ||
+                        (m.mobile && m.mobile.includes(q)) ||
+                        (m.designation && m.designation.toLowerCase().includes(q)) ||
+                        (m.permAddress?.village && m.permAddress.village.toLowerCase().includes(q)) ||
+                        (m.permAddress?.upazila && m.permAddress.upazila.toLowerCase().includes(q)) ||
+                        (m.permAddress?.dist && m.permAddress.dist.toLowerCase().includes(q))
+                    );
+                }
+                if (this.memberBloodFilter) {
+                    members = members.filter(m => m.bloodGroup === this.memberBloodFilter);
+                }
+                if (this.memberStatusFilter) {
+                    members = members.filter(m => m.status === this.memberStatusFilter);
+                }
+
+                container.innerHTML = `
+                    <div class="card mb-4">
+                        <div class="flex justify-between items-center mb-3" style="flex-wrap: wrap; gap: 0.75rem;">
+                            <h4 class="font-bold">সদস্য তালিকা (${members.length} জন)</h4>
+                            <div class="flex gap-2">
+                                <button class="btn btn-outline btn-sm" onclick="Modules.toggleMemberView()">
+                                    <i class="fas fa-${this.memberViewMode === 'table' ? 'th-large' : 'list'}"></i>
+                                    ${this.memberViewMode === 'table' ? 'Card View' : 'Table View'}
+                                </button>
+                                <button class="btn btn-secondary btn-sm" onclick="Modules.openMemberForm()">
+                                    <i class="fas fa-plus"></i> নতুন সদস্য যুক্ত করুন
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Search & Filters -->
+                        <div class="grid-3">
+                            <input type="text" id="mem-search-input" class="form-control" placeholder="নাম, ID, মোবাইল, গ্রাম, উপজেলা বা পদবি দিয়ে খুঁজুন..." value="${this.memberSearch}">
+                            <select id="mem-blood-filter" class="form-control">
+                                <option value="">সকল রক্তের গ্রুপ</option>
+                                ${['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+'].map(bg => `<option value="${bg}" ${this.memberBloodFilter === bg ? 'selected' : ''}>${bg}</option>`).join('')}
+                            </select>
+                            <select id="mem-status-filter" class="form-control">
+                                <option value="">সকল অবস্থা (Status)</option>
+                                <option value="Active" ${this.memberStatusFilter === 'Active' ? 'selected' : ''}>সক্রিয় (Active)</option>
+                                <option value="Inactive" ${this.memberStatusFilter === 'Inactive' ? 'selected' : ''}>নিষ্ক্রিয় (Inactive)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    ${members.length === 0 ? `
+                        <div class="card text-center" style="padding: 3rem;">
+                            <i class="fas fa-users-slash text-muted" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <h4>কোনো সদস্য পাওয়া যায়নি</h4>
+                            <p class="text-muted text-sm mb-3">নতুন সদস্য যুক্ত করতে নিচের বাটনে ক্লিক করুন।</p>
+                            <button class="btn btn-secondary" onclick="Modules.openMemberForm()"><i class="fas fa-plus"></i> সদস্য যুক্ত করুন</button>
+                        </div>
+                    ` : (this.memberViewMode === 'table' ? this.renderMemberTable(members) : this.renderMemberCards(members))}
+                `;
+
+                document.getElementById('mem-search-input').oninput = (e) => {
+                    this.memberSearch = e.target.value;
+                    this.renderMembers(container);
+                    document.getElementById('mem-search-input').focus();
+                };
+                document.getElementById('mem-blood-filter').onchange = (e) => {
+                    this.memberBloodFilter = e.target.value;
+                    this.renderMembers(container);
+                };
+                document.getElementById('mem-status-filter').onchange = (e) => {
+                    this.memberStatusFilter = e.target.value;
+                    this.renderMembers(container);
+                };
+            },
+
+            toggleMemberView() {
+                this.memberViewMode = this.memberViewMode === 'table' ? 'card' : 'table';
+                this.renderMembers(document.getElementById('workspace'));
+            },
+
+            renderMemberTable(members) {
+                return `
+                    <div class="card">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ছবি</th>
+                                        <th>ID ও নাম</th>
+                                        <th>পদবি ও ধরন</th>
+                                        <th>মোবাইল</th>
+                                        <th>ঠিকানা</th>
+                                        <th>রক্ত</th>
+                                        <th>অবস্থা</th>
+                                        <th>অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${members.map(m => `
+                                        <tr>
+                                            <td><img src="${m.photo || UI.getDefaultAvatar(m.enName || m.bnName)}" style="width:40px; height:40px; border-radius:50%; object-fit:cover;"></td>
+                                            <td>
+                                                <strong>${m.bnName}</strong><br>
+                                                <span class="text-xs text-muted">${m.enName || ''} | ${m.id}</span>
+                                            </td>
+                                            <td>${m.designation || '-'}<br><span class="text-xs text-muted">${m.memberType || ''}</span></td>
+                                            <td>${m.mobile}</td>
+                                            <td class="text-xs">${m.permAddress?.village || ''}, ${m.permAddress?.upazila || ''}</td>
+                                            <td><span class="badge badge-danger">${m.bloodGroup || '-'}</span></td>
+                                            <td><span class="badge ${m.status === 'Active' ? 'badge-success' : 'badge-warning'}">${m.status === 'Active' ? 'সক্রিয়' : 'নিষ্ক্রিয়'}</span></td>
+                                            <td style="white-space: nowrap;">
+                                                <button class="btn btn-info btn-sm" title="প্রোফাইল" onclick="Modules.viewMemberProfile('${m.id}')"><i class="fas fa-eye"></i></button>
+                                                <button class="btn btn-primary btn-sm" title="সম্পাদনা" onclick="Modules.openMemberForm('${m.id}')"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-danger btn-sm" title="মুছে ফেলুন" onclick="Modules.deleteMember('${m.id}')"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderMemberCards(members) {
+                return `
+                    <div class="member-cards-grid">
+                        ${members.map(m => `
+                            <div class="member-card">
+                                <span class="badge ${m.status === 'Active' ? 'badge-success' : 'badge-warning'}" style="position:absolute; top:12px; right:12px;">
+                                    ${m.status === 'Active' ? 'সক্রিয়' : 'নিষ্ক্রিয়'}
+                                </span>
+                                <img src="${m.photo || UI.getDefaultAvatar(m.enName || m.bnName)}" class="member-avatar">
+                                <h4 class="font-bold">${m.bnName}</h4>
+                                <p class="text-xs text-muted mb-1">${m.enName || ''} (${m.id})</p>
+                                <p class="text-sm font-bold" style="color: var(--secondary);">${m.designation || 'সদস্য'}</p>
+                                <p class="text-xs text-muted mt-1"><i class="fas fa-phone"></i> ${m.mobile} | <strong style="color:var(--danger);">${m.bloodGroup || '-'}</strong></p>
+                                <p class="text-xs text-muted mb-3"><i class="fas fa-map-marker-alt"></i> ${m.permAddress?.village || ''}, ${m.permAddress?.dist || ''}</p>
+                                <div class="flex justify-center gap-2">
+                                    <button class="btn btn-info btn-sm" onclick="Modules.viewMemberProfile('${m.id}')"><i class="fas fa-eye"></i> প্রোফাইল</button>
+                                    <button class="btn btn-primary btn-sm" onclick="Modules.openMemberForm('${m.id}')"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-danger btn-sm" onclick="Modules.deleteMember('${m.id}')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            openMemberForm(memberId = null) {
+                const m = memberId ? AppState.data.members.find(x => x.id === memberId) : null;
+                const autoId = m ? m.id : `MEM-${new Date().getFullYear()}-${String(AppState.data.members.length + 1).padStart(3, '0')}`;
+                const customFields = App.getOrgData('custom_fields');
+
+                const body = `
+                    <form id="member-form">
+                        <h4 class="font-bold mb-2" style="color: var(--secondary); border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">১. ব্যক্তিগত তথ্য</h4>
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label class="form-label">Member ID (স্বয়ংক্রিয়)</label>
+                                <input type="text" id="mf-id" class="form-control" value="${autoId}" ${m ? 'readonly' : ''}>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">বাংলা নাম *</label>
+                                <input type="text" id="mf-bnName" class="form-control" value="${m?.bnName || ''}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">English Name *</label>
+                                <input type="text" id="mf-enName" class="form-control" value="${m?.enName || ''}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">পিতার নাম</label>
+                                <input type="text" id="mf-father" class="form-control" value="${m?.fatherName || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">মাতার নাম</label>
+                                <input type="text" id="mf-mother" class="form-control" value="${m?.motherName || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">জন্মতারিখ</label>
+                                <input type="date" id="mf-dob" class="form-control" value="${m?.dob || ''}" onchange="document.getElementById('mf-age').value = UI.calculateAge(this.value)">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">বয়স</label>
+                                <input type="number" id="mf-age" class="form-control" value="${m?.age || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">লিঙ্গ</label>
+                                <select id="mf-gender" class="form-control">
+                                    <option value="পুরুষ" ${m?.gender === 'পুরুষ' ? 'selected' : ''}>পুরুষ</option>
+                                    <option value="নারী" ${m?.gender === 'নারী' ? 'selected' : ''}>নারী</option>
+                                    <option value="অন্যান্য" ${m?.gender === 'অন্যান্য' ? 'selected' : ''}>অন্যান্য</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">রক্তের গ্রুপ</label>
+                                <select id="mf-blood" class="form-control">
+                                    <option value="">নির্বাচন করুন</option>
+                                    ${['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+'].map(bg => `<option value="${bg}" ${m?.bloodGroup === bg ? 'selected' : ''}>${bg}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">জাতীয়তা</label>
+                                <input type="text" id="mf-nationality" class="form-control" value="${m?.nationality || 'বাংলাদেশী'}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">সদস্যের ছবি</label>
+                                <input type="file" id="mf-photo" class="form-control" accept="image/*">
+                            </div>
+                        </div>
+
+                        <h4 class="font-bold mt-4 mb-2" style="color: var(--secondary); border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">২. যোগাযোগের তথ্য</h4>
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label class="form-label">মোবাইল নম্বর *</label>
+                                <input type="text" id="mf-mobile" class="form-control" value="${m?.mobile || ''}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">বিকল্প নম্বর</label>
+                                <input type="text" id="mf-altMobile" class="form-control" value="${m?.altMobile || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">WhatsApp নম্বর</label>
+                                <input type="text" id="mf-whatsapp" class="form-control" value="${m?.whatsapp || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" id="mf-email" class="form-control" value="${m?.email || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">জরুরি যোগাযোগ নম্বর</label>
+                                <input type="text" id="mf-emergency" class="form-control" value="${m?.emergencyContact || ''}">
+                            </div>
+                        </div>
+
+                        <h4 class="font-bold mt-4 mb-2" style="color: var(--secondary); border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">৩. স্থায়ী ঠিকানা (Permanent Address)</h4>
+                        <div class="grid-4">
+                            <input type="text" id="pa-div" class="form-control" placeholder="বিভাগ" value="${m?.permAddress?.div || ''}">
+                            <input type="text" id="pa-dist" class="form-control" placeholder="জেলা" value="${m?.permAddress?.dist || ''}">
+                            <input type="text" id="pa-upazila" class="form-control" placeholder="উপজেলা/থানা" value="${m?.permAddress?.upazila || ''}">
+                            <input type="text" id="pa-union" class="form-control" placeholder="ইউনিয়ন/পৌরসভা" value="${m?.permAddress?.union || ''}">
+                            <input type="text" id="pa-ward" class="form-control" placeholder="ওয়ার্ড" value="${m?.permAddress?.ward || ''}">
+                            <input type="text" id="pa-village" class="form-control" placeholder="গ্রাম/মহল্লা" value="${m?.permAddress?.village || ''}">
+                            <input type="text" id="pa-post" class="form-control" placeholder="ডাকঘর" value="${m?.permAddress?.post || ''}">
+                            <input type="text" id="pa-postcode" class="form-control" placeholder="পোস্টকোড" value="${m?.permAddress?.postcode || ''}">
+                        </div>
+
+                        <div class="flex justify-between items-center mt-4 mb-2" style="border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">
+                            <h4 class="font-bold" style="color: var(--secondary);">৪. বর্তমান ঠিকানা (Current Address)</h4>
+                            <button type="button" class="btn btn-outline btn-sm" id="copy-perm-addr"><i class="fas fa-copy"></i> Same as Permanent Address</button>
+                        </div>
+                        <div class="grid-4">
+                            <input type="text" id="ca-div" class="form-control" placeholder="বিভাগ" value="${m?.currAddress?.div || ''}">
+                            <input type="text" id="ca-dist" class="form-control" placeholder="জেলা" value="${m?.currAddress?.dist || ''}">
+                            <input type="text" id="ca-upazila" class="form-control" placeholder="উপজেলা/থানা" value="${m?.currAddress?.upazila || ''}">
+                            <input type="text" id="ca-union" class="form-control" placeholder="ইউনিয়ন/পৌরসভা" value="${m?.currAddress?.union || ''}">
+                            <input type="text" id="ca-ward" class="form-control" placeholder="ওয়ার্ড" value="${m?.currAddress?.ward || ''}">
+                            <input type="text" id="ca-village" class="form-control" placeholder="গ্রাম/মহল্লা" value="${m?.currAddress?.village || ''}">
+                            <input type="text" id="ca-post" class="form-control" placeholder="ডাকঘর" value="${m?.currAddress?.post || ''}">
+                            <input type="text" id="ca-postcode" class="form-control" placeholder="পোস্টকোড" value="${m?.currAddress?.postcode || ''}">
+                        </div>
+
+                        <h4 class="font-bold mt-4 mb-2" style="color: var(--secondary); border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">৫. শিক্ষা ও পেশা</h4>
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label class="form-label">শিক্ষাগত যোগ্যতা</label>
+                                <input type="text" id="mf-edu" class="form-control" value="${m?.education || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">শিক্ষা প্রতিষ্ঠান</label>
+                                <input type="text" id="mf-inst" class="form-control" value="${m?.institute || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">শ্রেণি / বিভাগ</label>
+                                <input type="text" id="mf-class" class="form-control" value="${m?.classYear || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">পেশা</label>
+                                <input type="text" id="mf-prof" class="form-control" value="${m?.profession || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">কর্মস্থল</label>
+                                <input type="text" id="mf-work" class="form-control" value="${m?.workplace || ''}">
+                            </div>
+                        </div>
+
+                        <h4 class="font-bold mt-4 mb-2" style="color: var(--secondary); border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">৬. সাংগঠনিক তথ্য</h4>
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label class="form-label">পদবি (Designation)</label>
+                                <input type="text" id="mf-desig" class="form-control" value="${m?.designation || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">সদস্যের ধরন</label>
+                                <select id="mf-type" class="form-control">
+                                    <option value="সাধারণ সদস্য" ${m?.memberType === 'সাধারণ সদস্য' ? 'selected' : ''}>সাধারণ সদস্য</option>
+                                    <option value="কার্যকরী সদস্য" ${m?.memberType === 'কার্যকরী সদস্য' ? 'selected' : ''}>কার্যকরী সদস্য</option>
+                                    <option value="আজীবন সদস্য" ${m?.memberType === 'আজীবন সদস্য' ? 'selected' : ''}>আজীবন সদস্য</option>
+                                    <option value="উপদেষ্টা" ${m?.memberType === 'উপদেষ্টা' ? 'selected' : ''}>উপদেষ্টা</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">দায়িত্ব</label>
+                                <input type="text" id="mf-resp" class="form-control" value="${m?.responsibility || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">যোগদানের তারিখ</label>
+                                <input type="date" id="mf-join" class="form-control" value="${m?.joinDate || new Date().toISOString().split('T')[0]}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">সদস্যের অবস্থা</label>
+                                <select id="mf-status" class="form-control">
+                                    <option value="Active" ${m?.status === 'Active' ? 'selected' : ''}>সক্রিয় (Active)</option>
+                                    <option value="Inactive" ${m?.status === 'Inactive' ? 'selected' : ''}>নিষ্ক্রিয় (Inactive)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        ${customFields.length > 0 ? `
+                            <h4 class="font-bold mt-4 mb-2" style="color: var(--secondary); border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">৭. অতিরিক্ত তথ্য (Custom Fields)</h4>
+                            <div class="grid-3">
+                                ${customFields.map(cf => `
+                                    <div class="form-group">
+                                        <label class="form-label">${cf.label} ${cf.required ? '*' : ''}</label>
+                                        <input type="${cf.type === 'Number' ? 'number' : (cf.type === 'Date' ? 'date' : 'text')}"
+                                               class="form-control custom-field-input"
+                                               data-cf-id="${cf.id}"
+                                               value="${m?.customValues?.[cf.id] || ''}"
+                                               ${cf.required ? 'required' : ''}>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </form>
+                `;
+
+                const footer = `
+                    <button class="btn btn-outline" onclick="UI.closeModal()">বাতিল</button>
+                    <button class="btn btn-secondary" id="save-member-btn"><i class="fas fa-save"></i> সংরক্ষণ করুন</button>
+                `;
+
+                UI.openModal(m ? 'সদস্যের তথ্য সম্পাদনা' : 'নতুন সদস্য নিবন্ধন', body, footer, '900px');
+
+                // Copy address button
+                document.getElementById('copy-perm-addr').onclick = () => {
+                    ['div', 'dist', 'upazila', 'union', 'ward', 'village', 'post', 'postcode'].forEach(k => {
+                        document.getElementById(`ca-${k}`).value = document.getElementById(`pa-${k}`).value;
+                    });
+                    UI.toast('স্থায়ী ঠিকানা বর্তমান ঠিকানায় কপি হয়েছে');
+                };
+
+                // Save Member
+                document.getElementById('save-member-btn').onclick = async () => {
+                    const bnName = document.getElementById('mf-bnName').value.trim();
+                    const enName = document.getElementById('mf-enName').value.trim();
+                    const mobile = document.getElementById('mf-mobile').value.trim();
+
+                    if (!bnName || !enName || !mobile) {
+                        alert('অনুগ্রহ করে বাংলা নাম, ইংরেজি নাম এবং মোবাইল নম্বর পূরণ করুন।');
+                        return;
+                    }
+
+                    const photoFile = document.getElementById('mf-photo').files[0];
+                    const photoBase64 = photoFile ? await UI.readImageAsBase64(photoFile, 350) : (m?.photo || '');
+
+                    const customValues = {};
+                    document.querySelectorAll('.custom-field-input').forEach(inp => {
+                        customValues[inp.getAttribute('data-cf-id')] = inp.value;
+                    });
+
+                    const memberData = {
+                        id: document.getElementById('mf-id').value.trim(),
+                        orgId: AppState.activeOrgId,
+                        bnName, enName,
+                        fatherName: document.getElementById('mf-father').value,
+                        motherName: document.getElementById('mf-mother').value,
+                        dob: document.getElementById('mf-dob').value,
+                        age: document.getElementById('mf-age').value,
+                        gender: document.getElementById('mf-gender').value,
+                        bloodGroup: document.getElementById('mf-blood').value,
+                        nationality: document.getElementById('mf-nationality').value,
+                        mobile,
+                        altMobile: document.getElementById('mf-altMobile').value,
+                        whatsapp: document.getElementById('mf-whatsapp').value,
+                        email: document.getElementById('mf-email').value,
+                        emergencyContact: document.getElementById('mf-emergency').value,
+                        permAddress: {
+                            div: document.getElementById('pa-div').value,
+                            dist: document.getElementById('pa-dist').value,
+                            upazila: document.getElementById('pa-upazila').value,
+                            union: document.getElementById('pa-union').value,
+                            ward: document.getElementById('pa-ward').value,
+                            village: document.getElementById('pa-village').value,
+                            post: document.getElementById('pa-post').value,
+                            postcode: document.getElementById('pa-postcode').value,
+                        },
+                        currAddress: {
+                            div: document.getElementById('ca-div').value,
+                            dist: document.getElementById('ca-dist').value,
+                            upazila: document.getElementById('ca-upazila').value,
+                            union: document.getElementById('ca-union').value,
+                            ward: document.getElementById('ca-ward').value,
+                            village: document.getElementById('ca-village').value,
+                            post: document.getElementById('ca-post').value,
+                            postcode: document.getElementById('ca-postcode').value,
+                        },
+                        education: document.getElementById('mf-edu').value,
+                        institute: document.getElementById('mf-inst').value,
+                        classYear: document.getElementById('mf-class').value,
+                        profession: document.getElementById('mf-prof').value,
+                        workplace: document.getElementById('mf-work').value,
+                        designation: document.getElementById('mf-desig').value,
+                        memberType: document.getElementById('mf-type').value,
+                        responsibility: document.getElementById('mf-resp').value,
+                        joinDate: document.getElementById('mf-join').value,
+                        status: document.getElementById('mf-status').value,
+                        photo: photoBase64,
+                        customValues
+                    };
+
+                    await StorageAdapter.put('members', memberData);
+                    AppState.data.members = await StorageAdapter.getAll('members');
+                    await App.logActivity(`${m ? 'আপডেট' : 'নতুন সদস্য যুক্ত'}: ${bnName}`);
+                    UI.closeModal();
+                    UI.toast('সদস্যের তথ্য সফলভাবে সংরক্ষিত হয়েছে!');
+                    if (AppState.currentModule === 'members' || AppState.currentModule === 'dashboard') {
+                        App.navigate(AppState.currentModule);
+                    }
+                };
+            },
+
+            async deleteMember(id) {
+                if (!confirm('আপনি কি নিশ্চিতভাবে এই সদস্যের তথ্য মুছে ফেলতে চান?')) return;
+                await StorageAdapter.delete('members', id);
+                AppState.data.members = await StorageAdapter.getAll('members');
+                await App.logActivity(`সদস্য মুছে ফেলা হয়েছে (${id})`);
+                UI.toast('সদস্য মুছে ফেলা হয়েছে');
+                App.navigate(AppState.currentModule);
+            },
+
+            viewMemberProfile(id) {
+                const m = AppState.data.members.find(x => x.id === id);
+                if (!m) return;
+                const org = AppState.data.organizations.find(o => o.id === m.orgId);
+
+                const body = `
+                    <div id="printable-profile">
+                        <div class="flex items-center gap-4 mb-4" style="border-bottom: 2px solid var(--secondary); padding-bottom: 1rem;">
+                            <img src="${m.photo || UI.getDefaultAvatar(m.enName || m.bnName)}" style="width:90px; height:90px; border-radius:50%; object-fit:cover; border:3px solid var(--primary);">
+                            <div>
+                                <h2 class="font-bold">${m.bnName} (${m.enName})</h2>
+                                <p style="color: var(--secondary); font-weight: 600;">${m.designation || 'সদস্য'} — ${org?.name || ''}</p>
+                                <p class="text-sm text-muted">ID: <strong>${m.id}</strong> | রক্তের গ্রুপ: <strong style="color:var(--danger);">${m.bloodGroup || '-'}</strong> | অবস্থা: ${m.status}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid-2 text-sm">
+                            <div class="card">
+                                <h4 class="font-bold mb-2">ব্যক্তিগত ও যোগাযোগ</h4>
+                                <p><strong>পিতা:</strong> ${m.fatherName || '-'}</p>
+                                <p><strong>মাতা:</strong> ${m.motherName || '-'}</p>
+                                <p><strong>জন্মতারিখ ও বয়স:</strong> ${m.dob || '-'} (${m.age || '-'} বছর)</p>
+                                <p><strong>লিঙ্গ ও জাতীয়তা:</strong> ${m.gender || '-'}, ${m.nationality || '-'}</p>
+                                <p><strong>মোবাইল:</strong> ${m.mobile}</p>
+                                <p><strong>WhatsApp:</strong> ${m.whatsapp || '-'}</p>
+                                <p><strong>Email:</strong> ${m.email || '-'}</p>
+                                <p><strong>জরুরি যোগাযোগ:</strong> ${m.emergencyContact || '-'}</p>
+                            </div>
+                            <div class="card">
+                                <h4 class="font-bold mb-2">ঠিকানা, শিক্ষা ও পেশা</h4>
+                                <p><strong>স্থায়ী ঠিকানা:</strong> গ্রাম: ${m.permAddress?.village || '-'}, ডাক: ${m.permAddress?.post || '-'}, উপজেলা: ${m.permAddress?.upazila || '-'}, জেলা: ${m.permAddress?.dist || '-'}</p>
+                                <p class="mt-2"><strong>বর্তমান ঠিকানা:</strong> গ্রাম: ${m.currAddress?.village || '-'}, উপজেলা: ${m.currAddress?.upazila || '-'}, জেলা: ${m.currAddress?.dist || '-'}</p>
+                                <p class="mt-2"><strong>শিক্ষা:</strong> ${m.education || '-'} (${m.institute || '-'})</p>
+                                <p><strong>পেশা:</strong> ${m.profession || '-'} (${m.workplace || '-'})</p>
+                                <p><strong>যোগদানের তারিখ:</strong> ${m.joinDate || '-'}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                const footer = `
+                    <button class="btn btn-primary btn-sm" onclick="UI.closeModal(); Modules.openMemberForm('${m.id}')"><i class="fas fa-edit"></i> Edit</button>
+                    <button class="btn btn-secondary btn-sm" onclick="UI.closeModal(); App.navigate('id-cv'); setTimeout(()=>Modules.generateSingleIdCard('${m.id}'), 100)"><i class="fas fa-id-card"></i> ID Card</button>
+                    <button class="btn btn-info btn-sm" onclick="UI.closeModal(); App.navigate('id-cv'); setTimeout(()=>Modules.generateMemberCV('${m.id}', 'bn'), 100)"><i class="fas fa-file-alt"></i> CV তৈরি</button>
+                    <button class="btn btn-outline btn-sm" onclick="document.body.classList.add('printing-modal'); window.print();"><i class="fas fa-print"></i> Print</button>
+                    <button class="btn btn-outline btn-sm" onclick="UI.closeModal()">বন্ধ করুন</button>
+                `;
+
+                UI.openModal('সদস্যের পূর্ণাঙ্গ প্রোফাইল', body, footer, '800px');
+            },
+
+            /* ---------------- 5.3 TEAM MANAGEMENT ---------------- */
+            renderTeams(container) {
+                const teams = App.getOrgData('teams');
+                const members = App.getOrgData('members');
+
+                container.innerHTML = `
+                    <div class="card mb-4 flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold">টিম ব্যবস্থাপনা (Team Management)</h4>
+                            <p class="text-xs text-muted">টিম তৈরি, লিডার নির্বাচন এবং সদস্যদের দায়িত্ব বণ্টন করুন</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="Modules.openTeamForm()"><i class="fas fa-plus"></i> নতুন টিম তৈরি</button>
+                    </div>
+
+                    <div class="grid-2">
+                        ${teams.length === 0 ? '<div class="card"><p class="text-muted">কোনো টিম তৈরি করা হয়নি।</p></div>' : teams.map(t => {
+                            const leader = members.find(m => m.id === t.leaderId);
+                            const coLeader = members.find(m => m.id === t.coLeaderId);
+                            const teamMembers = (t.memberIds || []).map(id => members.find(m => m.id === id)).filter(Boolean);
+                            return `
+                                <div class="card">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="font-bold" style="color: var(--primary);">${t.name}</h4>
+                                        <div class="flex gap-2">
+                                            <button class="btn btn-outline btn-sm" onclick="Modules.printTeam('${t.id}')" title="Print"><i class="fas fa-print"></i></button>
+                                            <button class="btn btn-primary btn-sm" onclick="Modules.openTeamForm('${t.id}')"><i class="fas fa-edit"></i></button>
+                                            <button class="btn btn-danger btn-sm" onclick="Modules.deleteTeam('${t.id}')"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-muted mb-2">${t.description || ''}</p>
+                                    <p class="text-sm"><strong>টিম লিডার:</strong> ${leader ? leader.bnName : 'নির্ধারিত নয়'}</p>
+                                    <p class="text-sm mb-2"><strong>সহকারী লিডার:</strong> ${coLeader ? coLeader.bnName : 'নির্ধারিত নয়'}</p>
+                                    <div class="text-xs font-bold mb-1">টিম সদস্যবৃন্দ (${teamMembers.length} জন):</div>
+                                    <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                                        ${teamMembers.map(tm => `<span class="badge badge-info">${tm.bnName}</span>`).join('') || '<span class="text-xs text-muted">সদস্য যুক্ত করা হয়নি</span>'}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            },
+
+            openTeamForm(teamId = null) {
+                const t = teamId ? AppState.data.teams.find(x => x.id === teamId) : null;
+                const members = App.getOrgData('members');
+
+                const body = `
+                    <div class="form-group">
+                        <label class="form-label">টিমের নাম *</label>
+                        <input type="text" id="tf-name" class="form-control" value="${t?.name || ''}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">বিবরণ ও দায়িত্ব</label>
+                        <textarea id="tf-desc" class="form-control" rows="2">${t?.description || ''}</textarea>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">টিম লিডার</label>
+                            <select id="tf-leader" class="form-control">
+                                <option value="">নির্বাচন করুন</option>
+                                ${members.map(m => `<option value="${m.id}" ${t?.leaderId === m.id ? 'selected' : ''}>${m.bnName} (${m.id})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">সহকারী লিডার</label>
+                            <select id="tf-coleader" class="form-control">
+                                <option value="">নির্বাচন করুন</option>
+                                ${members.map(m => `<option value="${m.id}" ${t?.coLeaderId === m.id ? 'selected' : ''}>${m.bnName} (${m.id})</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">সদস্য নির্বাচন করুন (একাধিক সিলেক্ট করা যাবে)</label>
+                        <div style="max-height: 180px; overflow-y: auto; border: 1px solid var(--border-color); padding: 0.75rem; border-radius: 8px;">
+                            ${members.map(m => `
+                                <label style="display:block; margin-bottom: 0.35rem; cursor:pointer;">
+                                    <input type="checkbox" class="tf-member-cb" value="${m.id}" ${(t?.memberIds || []).includes(m.id) ? 'checked' : ''}>
+                                    ${m.bnName} (${m.designation || 'সদস্য'})
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                const footer = `
+                    <button class="btn btn-outline" onclick="UI.closeModal()">বাতিল</button>
+                    <button class="btn btn-secondary" id="save-team-btn">সংরক্ষণ করুন</button>
+                `;
+
+                UI.openModal(t ? 'টিম সম্পাদনা' : 'নতুন টিম তৈরি', body, footer);
+
+                document.getElementById('save-team-btn').onclick = async () => {
+                    const name = document.getElementById('tf-name').value.trim();
+                    if (!name) return alert('টিমের নাম দিন');
+                    const memberIds = Array.from(document.querySelectorAll('.tf-member-cb:checked')).map(cb => cb.value);
+                    const teamData = {
+                        id: t ? t.id : UI.generateId('TEAM'),
+                        orgId: AppState.activeOrgId,
+                        name,
+                        description: document.getElementById('tf-desc').value,
+                        leaderId: document.getElementById('tf-leader').value,
+                        coLeaderId: document.getElementById('tf-coleader').value,
+                        memberIds
+                    };
+                    await StorageAdapter.put('teams', teamData);
+                    AppState.data.teams = await StorageAdapter.getAll('teams');
+                    await App.logActivity(`টিম সংরক্ষণ: ${name}`);
+                    UI.closeModal();
+                    UI.toast('টিম সংরক্ষিত হয়েছে');
+                    this.renderTeams(document.getElementById('workspace'));
+                };
+            },
+
+            async deleteTeam(id) {
+                if (!confirm('টিমটি মুছে ফেলবেন?')) return;
+                await StorageAdapter.delete('teams', id);
+                AppState.data.teams = await StorageAdapter.getAll('teams');
+                UI.toast('টিম মুছে ফেলা হয়েছে');
+                this.renderTeams(document.getElementById('workspace'));
+            },
+
+            printTeam(id) {
+                const t = AppState.data.teams.find(x => x.id === id);
+                const members = App.getOrgData('members');
+                const teamMembers = (t.memberIds || []).map(mid => members.find(m => m.id === mid)).filter(Boolean);
+                const html = `
+                    <h2>টিম রিপোর্ট: ${t.name}</h2>
+                    <p>${t.description || ''}</p>
+                    <table style="margin-top:1rem;">
+                        <thead><tr><th>ক্রম</th><th>ID</th><th>নাম</th><th>পদবি</th><th>মোবাইল</th></tr></thead>
+                        <tbody>
+                            ${teamMembers.map((m, i) => `<tr><td>${i+1}</td><td>${m.id}</td><td>${m.bnName}</td><td>${m.designation || '-'}</td><td>${m.mobile}</td></tr>`).join('')}
+                        </tbody>
+                    </table>
+                `;
+                UI.openModal('টিম প্রিন্ট প্রিভিউ', html, `<button class="btn btn-primary" onclick="document.body.classList.add('printing-modal'); window.print();">Print</button>`);
+            },
+
+            /* ---------------- 5.4 COMMITTEE MANAGEMENT ---------------- */
+            renderCommittees(container) {
+                const committees = App.getOrgData('committees');
+                const members = App.getOrgData('members');
+
+                container.innerHTML = `
+                    <div class="card mb-4 flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold">কমিটি ব্যবস্থাপনা (Committee Management)</h4>
+                            <p class="text-xs text-muted">কার্যকরী কমিটি, উপদেষ্টা পরিষদ ও মেয়াদ পরিচালনা করুন</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="Modules.openCommitteeForm()"><i class="fas fa-plus"></i> নতুন কমিটি তৈরি</button>
+                    </div>
+
+                    ${committees.length === 0 ? '<div class="card"><p class="text-muted">কোনো কমিটি তৈরি করা হয়নি।</p></div>' : committees.map(c => `
+                        <div class="card mb-4">
+                            <div class="flex justify-between items-center mb-3">
+                                <div>
+                                    <h4 class="font-bold" style="color: var(--primary);">${c.name}</h4>
+                                    <span class="text-xs text-muted">মেয়াদ: ${c.tenure || 'নির্ধারিত নয়'}</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button class="btn btn-primary btn-sm" onclick="Modules.openCommitteeForm('${c.id}')"><i class="fas fa-edit"></i> সম্পাদনা</button>
+                                    <button class="btn btn-danger btn-sm" onclick="Modules.deleteCommittee('${c.id}')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table>
+                                    <thead><tr><th>ক্রম</th><th>পদবি</th><th>সদস্যের নাম</th><th>মোবাইল</th></tr></thead>
+                                    <tbody>
+                                        ${(c.roles || []).map((r, idx) => {
+                                            const mem = members.find(m => m.id === r.memberId);
+                                            return `<tr><td>${idx+1}</td><td><strong>${r.role}</strong></td><td>${mem ? mem.bnName : '-'}</td><td>${mem ? mem.mobile : '-'}</td></tr>`;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+            },
+
+            openCommitteeForm(commId = null) {
+                const c = commId ? AppState.data.committees.find(x => x.id === commId) : null;
+                const members = App.getOrgData('members');
+                const defaultRoles = ['সভাপতি', 'সহ-সভাপতি', 'সাধারণ সম্পাদক', 'যুগ্ম সাধারণ সম্পাদক', 'সাংগঠনিক সম্পাদক', 'অর্থ সম্পাদক', 'দপ্তর সম্পাদক', 'প্রচার সম্পাদক', 'সদস্য', 'উপদেষ্টা'];
+                const currentRoles = c ? c.roles : [{ role: 'সভাপতি', memberId: '' }, { role: 'সাধারণ সম্পাদক', memberId: '' }];
+
+                const renderRoleRow = (r = { role: '', memberId: '' }) => `
+                    <div class="grid-2 mb-2 comm-role-row">
+                        <input type="text" class="form-control cr-role" list="role-suggestions" placeholder="পদবি লিখুন" value="${r.role}">
+                        <div class="flex gap-2">
+                            <select class="form-control cr-member">
+                                <option value="">সদস্য নির্বাচন করুন</option>
+                                ${members.map(m => `<option value="${m.id}" ${r.memberId === m.id ? 'selected' : ''}>${m.bnName}</option>`).join('')}
+                            </select>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.comm-role-row').remove()"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+                `;
+
+                const body = `
+                    <datalist id="role-suggestions">
+                        ${defaultRoles.map(r => `<option value="${r}">`).join('')}
+                    </datalist>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">কমিটির নাম *</label>
+                            <input type="text" id="cf-name" class="form-control" value="${c?.name || ''}" placeholder="যেমন: কার্যকরী পরিষদ ২০২৬-২০২৭">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">কমিটির মেয়াদ</label>
+                            <input type="text" id="cf-tenure" class="form-control" value="${c?.tenure || ''}" placeholder="যেমন: ২০২৬ - ২০২৭">
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="form-label">পদ ও সদস্য তালিকা</label>
+                        <button type="button" class="btn btn-outline btn-sm" id="add-comm-role-btn"><i class="fas fa-plus"></i> নতুন পদ যুক্ত করুন</button>
+                    </div>
+                    <div id="comm-roles-container">
+                        ${currentRoles.map(r => renderRoleRow(r)).join('')}
+                    </div>
+                `;
+
+                const footer = `
+                    <button class="btn btn-outline" onclick="UI.closeModal()">বাতিল</button>
+                    <button class="btn btn-secondary" id="save-comm-btn">সংরক্ষণ করুন</button>
+                `;
+
+                UI.openModal(c ? 'কমিটি সম্পাদনা' : 'নতুন কমিটি তৈরি', body, footer);
+
+                document.getElementById('add-comm-role-btn').onclick = () => {
+                    document.getElementById('comm-roles-container').insertAdjacentHTML('beforeend', renderRoleRow());
+                };
+
+                document.getElementById('save-comm-btn').onclick = async () => {
+                    const name = document.getElementById('cf-name').value.trim();
+                    if (!name) return alert('কমিটির নাম দিন');
+                    const roles = [];
+                    document.querySelectorAll('.comm-role-row').forEach(row => {
+                        const role = row.querySelector('.cr-role').value.trim();
+                        const memberId = row.querySelector('.cr-member').value;
+                        if (role) roles.push({ role, memberId });
+                    });
+                    const commData = {
+                        id: c ? c.id : UI.generateId('COMM'),
+                        orgId: AppState.activeOrgId,
+                        name,
+                        tenure: document.getElementById('cf-tenure').value,
+                        roles
+                    };
+                    await StorageAdapter.put('committees', commData);
+                    AppState.data.committees = await StorageAdapter.getAll('committees');
+                    UI.closeModal();
+                    UI.toast('কমিটি সংরক্ষিত হয়েছে');
+                    this.renderCommittees(document.getElementById('workspace'));
+                };
+            },
+
+            async deleteCommittee(id) {
+                if (!confirm('কমিটি মুছে ফেলবেন?')) return;
+                await StorageAdapter.delete('committees', id);
+                AppState.data.committees = await StorageAdapter.getAll('committees');
+                UI.toast('কমিটি মুছে ফেলা হয়েছে');
+                this.renderCommittees(document.getElementById('workspace'));
+            },
+
+            /* ---------------- 5.5 ID CARD & CV GENERATOR ---------------- */
+            renderIdCv(container) {
+                const members = App.getOrgData('members');
+                container.innerHTML = `
+                    <div class="card mb-4">
+                        <h4 class="font-bold mb-3">ID Card ও Automatic CV Generator</h4>
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label class="form-label">সদস্য নির্বাচন করুন</label>
+                                <select id="idcv-member-select" class="form-control">
+                                    ${members.map(m => `<option value="${m.id}">${m.bnName} (${m.id})</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">অপশনসমূহ</label>
+                                <div class="flex gap-2" style="flex-wrap: wrap;">
+                                    <button class="btn btn-primary btn-sm" onclick="Modules.generateSingleIdCard(document.getElementById('idcv-member-select').value)">Single ID Card</button>
+                                    <button class="btn btn-secondary btn-sm" onclick="Modules.generateBulkIdCards()">Bulk ID Cards (সবাই)</button>
+                                    <button class="btn btn-info btn-sm" onclick="Modules.generateMemberCV(document.getElementById('idcv-member-select').value, 'bn')">বাংলা CV</button>
+                                    <button class="btn btn-outline btn-sm" onclick="Modules.generateMemberCV(document.getElementById('idcv-member-select').value, 'en')">English CV</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">প্রিন্ট / PDF সংরক্ষণ</label>
+                                <button class="btn btn-warning btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Print / Save as PDF</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="idcv-preview-area" class="card" style="min-height: 300px; background: #e2e8f0;">
+                        <p class="text-center text-muted" style="padding: 3rem;">উপরের বাটন থেকে ID Card বা CV তৈরি করুন</p>
+                    </div>
+                `;
+            },
+
+            generateSingleIdCard(memberId) {
+                const m = AppState.data.members.find(x => x.id === memberId);
+                if (!m) return;
+                const org = AppState.data.organizations.find(o => o.id === m.orgId);
+                const area = document.getElementById('idcv-preview-area');
+
+                area.innerHTML = `
+                    <div class="id-card-container">
+                        <!-- Front Side -->
+                        <div class="id-card">
+                            <div class="id-card-header">
+                                <div style="font-size: 0.8rem; font-weight: 700;">${org?.name || AppState.settings.bnName}</div>
+                                <div style="font-size: 0.65rem; color: #cbd5e1;">IDENTITY CARD</div>
+                            </div>
+                            <div class="id-card-body">
+                                <img src="${m.photo || UI.getDefaultAvatar(m.enName || m.bnName)}" class="id-card-photo">
+                                <h4 style="font-size: 1rem; font-weight: 700; color: var(--primary);">${m.bnName}</h4>
+                                <div style="font-size: 0.75rem; color: #475569; margin-bottom: 4px;">${m.enName}</div>
+                                <span style="background: var(--secondary); color: #fff; padding: 2px 10px; border-radius: 10px; font-size: 0.72rem; font-weight: 600;">${m.designation || 'সদস্য'}</span>
+                                <div style="margin-top: 8px; font-size: 0.75rem;">
+                                    <div><strong>ID:</strong> ${m.id}</div>
+                                    ${m.bloodGroup ? `<div><strong>Blood Group:</strong> <span style="color:red; font-weight:bold;">${m.bloodGroup}</span></div>` : ''}
+                                </div>
+                            </div>
+                            <div class="id-card-footer">
+                                ${AppState.settings.website}
+                            </div>
+                        </div>
+
+                        <!-- Back Side -->
+                        <div class="id-card">
+                            <div class="id-card-header">
+                                <div style="font-size: 0.75rem; font-weight: 700;">তথ্য ও নির্দেশাবলী</div>
+                            </div>
+                            <div class="id-card-body" style="font-size: 0.72rem; justify-content: space-between;">
+                                <div>
+                                    <p style="margin-bottom: 6px;">কার্ডটি হারিয়ে গেলে বা পাওয়া গেলে নিচের ঠিকানায় যোগাযোগ করার অনুরোধ করা হলো।</p>
+                                    <p><strong>জরুরি যোগাযোগ:</strong><br>${m.emergencyContact || org?.phone || '-'}</p>
+                                    <p class="mt-2"><strong>ঠিকানা:</strong><br>${org?.address || '-'}</p>
+                                </div>
+                                <div id="qr-${m.id}" style="margin: 6px auto;"></div>
+                                <div style="width: 100%; border-top: 1px solid #94a3b8; padding-top: 2px; font-size: 0.65rem;">কর্তৃপক্ষের স্বাক্ষর</div>
+                            </div>
+                            <div class="id-card-footer">
+                                ${org?.name || AppState.settings.shortName}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // QR Code contains only non-sensitive Member ID & Org Verification URL
+                new QRCode(document.getElementById(`qr-${m.id}`), {
+                    text: `ORG:${org?.name || 'SMMS'}|ID:${m.id}`,
+                    width: 65,
+                    height: 65
+                });
+            },
+
+            generateBulkIdCards() {
+                const members = App.getOrgData('members');
+                const org = AppState.data.organizations.find(o => o.id === AppState.activeOrgId);
+                const area = document.getElementById('idcv-preview-area');
+
+                area.innerHTML = `<div class="id-card-container">
+                    ${members.map(m => `
+                        <div class="id-card">
+                            <div class="id-card-header">
+                                <div style="font-size: 0.8rem; font-weight: 700;">${org?.name || AppState.settings.bnName}</div>
+                            </div>
+                            <div class="id-card-body">
+                                <img src="${m.photo || UI.getDefaultAvatar(m.enName || m.bnName)}" class="id-card-photo">
+                                <h4 style="font-size: 1rem; font-weight: 700;">${m.bnName}</h4>
+                                <div style="font-size: 0.72rem; color: var(--secondary); font-weight: 600;">${m.designation || 'সদস্য'}</div>
+                                <div style="margin-top: 6px; font-size: 0.75rem;">
+                                    <div>ID: ${m.id}</div>
+                                    <div>Blood: <strong style="color:red;">${m.bloodGroup || '-'}</strong></div>
+                                    <div>Phone: ${m.mobile}</div>
+                                </div>
+                            </div>
+                            <div class="id-card-footer">${AppState.settings.website}</div>
+                        </div>
+                    `).join('')}
+                </div>`;
+            },
+
+            generateMemberCV(memberId, lang = 'bn') {
+                const m = AppState.data.members.find(x => x.id === memberId);
+                if (!m) return;
+                const org = AppState.data.organizations.find(o => o.id === m.orgId);
+                const isBn = lang === 'bn';
+
+                document.getElementById('idcv-preview-area').innerHTML = `
+                    <div class="cv-sheet">
+                        <div class="cv-header">
+                            <div>
+                                <h1 style="font-size: 1.6rem; color: var(--primary);">${isBn ? m.bnName : m.enName}</h1>
+                                <p style="color: var(--secondary); font-weight: 600;">${m.designation || (isBn ? 'সদস্য' : 'Member')} — ${org?.name || ''}</p>
+                                <p class="text-sm"><i class="fas fa-phone"></i> ${m.mobile} | <i class="fas fa-envelope"></i> ${m.email || '-'}</p>
+                                <p class="text-sm"><i class="fas fa-map-marker-alt"></i> ${m.currAddress?.village || ''}, ${m.currAddress?.upazila || ''}, ${m.currAddress?.dist || ''}</p>
+                            </div>
+                            <img src="${m.photo || UI.getDefaultAvatar(m.enName)}" style="width: 100px; height: 110px; object-fit: cover; border: 2px solid var(--primary);">
+                        </div>
+
+                        <div class="cv-section-title">${isBn ? 'ব্যক্তিগত তথ্যাবলি (Personal Information)' : 'Personal Information'}</div>
+                        <table style="border:none;">
+                            <tr><td style="width:35%;"><strong>${isBn ? 'পূর্ণ নাম' : 'Full Name'}:</strong></td><td>${isBn ? m.bnName : m.enName}</td></tr>
+                            <tr><td><strong>${isBn ? 'পিতার নাম' : "Father's Name"}:</strong></td><td>${m.fatherName || '-'}</td></tr>
+                            <tr><td><strong>${isBn ? 'মাতার নাম' : "Mother's Name"}:</strong></td><td>${m.motherName || '-'}</td></tr>
+                            <tr><td><strong>${isBn ? 'জন্মতারিখ' : 'Date of Birth'}:</strong></td><td>${m.dob || '-'}</td></tr>
+                            <tr><td><strong>${isBn ? 'রক্তের গ্রুপ' : 'Blood Group'}:</strong></td><td>${m.bloodGroup || '-'}</td></tr>
+                            <tr><td><strong>${isBn ? 'জাতীয়তা' : 'Nationality'}:</strong></td><td>${m.nationality || 'Bangladeshi'}</td></tr>
+                            <tr><td><strong>${isBn ? 'স্থায়ী ঠিকানা' : 'Permanent Address'}:</strong></td><td>${m.permAddress?.village || ''}, ${m.permAddress?.post || ''}, ${m.permAddress?.upazila || ''}, ${m.permAddress?.dist || ''}</td></tr>
+                        </table>
+
+                        <div class="cv-section-title">${isBn ? 'শিক্ষাগত যোগ্যতা (Educational Qualification)' : 'Educational Qualification'}</div>
+                        <p class="text-sm"><strong>${m.education || '-'}</strong> — ${m.institute || '-'} (${m.classYear || '-'})</p>
+
+                        <div class="cv-section-title">${isBn ? 'পেশাগত ও সাংগঠনিক অভিজ্ঞতা' : 'Professional & Organizational Experience'}</div>
+                        <p class="text-sm"><strong>${isBn ? 'পেশা' : 'Profession'}:</strong> ${m.profession || '-'} (${m.workplace || '-'})</p>
+                        <p class="text-sm mt-1"><strong>${isBn ? 'সাংগঠনিক ভূমিকা' : 'Organizational Role'}:</strong> ${m.designation || '-'} (${m.responsibility || '-'}), ${org?.name || ''} (যোগদান: ${m.joinDate || '-'})</p>
+                    </div>
+                `;
+            },
+
+            /* ---------------- 5.6 UNIVERSAL PRINT CENTER ---------------- */
+            renderPrintCenter(container) {
+                container.innerHTML = `
+                    <div class="card mb-4 no-print">
+                        <h4 class="font-bold mb-3"><i class="fas fa-print"></i> Universal Print Center</h4>
+                        <div class="grid-4">
+                            <div class="form-group">
+                                <label class="form-label">রিপোর্টের ধরন</label>
+                                <select id="pc-type" class="form-control">
+                                    <option value="all_members">সকল সদস্য তালিকা</option>
+                                    <option value="active_members">সক্রিয় সদস্য তালিকা</option>
+                                    <option value="blood_group">রক্তের গ্রুপভিত্তিক তালিকা</option>
+                                    <option value="village_wise">গ্রামভিত্তিক তালিকা</option>
+                                    <option value="ansar_vdp">আনসার ও ভিডিপি তালিকা</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">ফিল্টার মান (ঐচ্ছিক)</label>
+                                <input type="text" id="pc-filter-val" class="form-control" placeholder="যেমন: O+ বা গ্রামের নাম">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">ছবি ও লোগো</label>
+                                <select id="pc-photo-opt" class="form-control">
+                                    <option value="yes">ছবি ও লোগো সহ</option>
+                                    <option value="no">ছবি ছাড়া (Compact)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">অ্যাকশন</label>
+                                <div class="flex gap-2">
+                                    <button class="btn btn-secondary" onclick="Modules.generatePrintPreview()">Preview</button>
+                                    <button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="pc-output" class="card">
+                        <p class="text-center text-muted">উপরের অপশন নির্বাচন করে Preview বাটনে ক্লিক করুন।</p>
+                    </div>
+                `;
+                this.generatePrintPreview();
+            },
+
+            generatePrintPreview() {
+                const type = document.getElementById('pc-type').value;
+                const filterVal = document.getElementById('pc-filter-val').value.trim().toLowerCase();
+                const showPhoto = document.getElementById('pc-photo-opt').value === 'yes';
+                const org = AppState.data.organizations.find(o => o.id === AppState.activeOrgId);
+
+                let rows = [];
+                let title = 'সদস্য তালিকা';
+
+                if (type === 'ansar_vdp') {
+                    title = 'আনসার ও ভিডিপি সদস্য তালিকা';
+                    const list = App.getOrgData('ansar_vdp');
+                    rows = list.map((a, i) => `<tr><td>${i+1}</td><td>${a.vdpId}</td><td>${a.name}</td><td>${a.platoon}</td><td>${a.designation}</td><td>${a.union}, ${a.upazila}</td></tr>`);
+                    document.getElementById('pc-output').innerHTML = `
+                        <div class="text-center mb-4" style="border-bottom:2px solid #000; padding-bottom:10px;">
+                            <h2>${org?.name || AppState.settings.bnName}</h2>
+                            <h4>${title}</h4>
+                        </div>
+                        <table><thead><tr><th>ক্রম</th><th>VDP ID</th><th>নাম</th><th>প্লাটুন</th><th>পদবি</th><th>ঠিকানা</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+                    `;
+                    return;
+                }
+
+                let members = App.getOrgData('members');
+                if (type === 'active_members') {
+                    title = 'সক্রিয় সদস্য তালিকা';
+                    members = members.filter(m => m.status === 'Active');
+                } else if (type === 'blood_group') {
+                    title = `রক্তের গ্রুপভিত্তিক তালিকা ${filterVal ? '(' + filterVal.toUpperCase() + ')' : ''}`;
+                    if (filterVal) members = members.filter(m => (m.bloodGroup || '').toLowerCase() === filterVal);
+                } else if (type === 'village_wise') {
+                    title = `গ্রামভিত্তিক সদস্য তালিকা ${filterVal ? '(' + filterVal + ')' : ''}`;
+                    if (filterVal) members = members.filter(m => (m.permAddress?.village || '').toLowerCase().includes(filterVal));
+                }
+
+                document.getElementById('pc-output').innerHTML = `
+                    <div class="text-center mb-4" style="border-bottom:2px solid #000; padding-bottom:10px;">
+                        <h2>${org?.name || AppState.settings.bnName}</h2>
+                        <p class="text-sm">${org?.address || ''}</p>
+                        <h4 class="mt-2">${title} (মোট: ${members.length} জন)</h4>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ক্রম</th>
+                                ${showPhoto ? '<th>ছবি</th>' : ''}
+                                <th>ID</th>
+                                <th>নাম</th>
+                                <th>পদবি</th>
+                                <th>রক্ত</th>
+                                <th>মোবাইল</th>
+                                <th>ঠিকানা</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${members.map((m, i) => `
+                                <tr>
+                                    <td>${i+1}</td>
+                                    ${showPhoto ? `<td><img src="${m.photo || UI.getDefaultAvatar(m.enName)}" style="width:32px;height:32px;border-radius:50%;"></td>` : ''}
+                                    <td>${m.id}</td>
+                                    <td>${m.bnName}</td>
+                                    <td>${m.designation || '-'}</td>
+                                    <td>${m.bloodGroup || '-'}</td>
+                                    <td>${m.mobile}</td>
+                                    <td>${m.permAddress?.village || ''}, ${m.permAddress?.upazila || ''}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <div class="flex justify-between mt-4" style="padding-top: 3rem;">
+                        <div>প্রস্তুতকারীর স্বাক্ষর</div>
+                        <div>সভাপতি / সাধারণ সম্পাদকের স্বাক্ষর</div>
+                    </div>
+                `;
+            },
+
+            /* ---------------- 5.7 ANSAR & VDP WORKSPACE ---------------- */
+            renderAnsarVdp(container) {
+                const list = App.getOrgData('ansar_vdp');
+                container.innerHTML = `
+                    <div class="card mb-3" style="background: rgba(245,158,11,0.1); border-color: var(--warning);">
+                        <p class="text-xs"><strong><i class="fas fa-info-circle"></i> নোট:</strong> এটি একটি ব্যক্তিগত ও সাংগঠনিক ব্যবস্থাপনা টুল; এটি কোনো সরকারি অফিসিয়াল ডেটাবেজ নয়।</p>
+                    </div>
+                    <div class="card mb-4 flex justify-between items-center">
+                        <h4 class="font-bold">Ansar & VDP সদস্য ব্যবস্থাপনা (${list.length} জন)</h4>
+                        <button class="btn btn-secondary btn-sm" onclick="Modules.openAnsarForm()"><i class="fas fa-plus"></i> নতুন সদস্য যুক্ত করুন</button>
+                    </div>
+                    <div class="card">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>AVMIS/VDP ID</th>
+                                        <th>সদস্যের নাম</th>
+                                        <th>প্লাটুন ও পদবি</th>
+                                        <th>ইউনিয়ন ও ওয়ার্ড</th>
+                                        <th>প্রশিক্ষণ ও তারিখ</th>
+                                        <th>ডিউটি/কর্মস্থল</th>
+                                        <th>অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${list.map(a => `
+                                        <tr>
+                                            <td><strong>${a.vdpId}</strong></td>
+                                            <td>${a.name}</td>
+                                            <td>প্লাটুন: ${a.platoon || '-'}<br><span class="badge badge-success">${a.designation || '-'}</span></td>
+                                            <td>ইউনিয়ন: ${a.union || '-'}, ওয়ার্ড: ${a.ward || '-'}</td>
+                                            <td>${a.training || '-'}<br><span class="text-xs text-muted">${a.trainingDate || ''}</span></td>
+                                            <td>${a.workplace || '-'}<br><span class="text-xs text-muted">কমান্ডার: ${a.commander || '-'}</span></td>
+                                            <td>
+                                                <button class="btn btn-primary btn-sm" onclick="Modules.openAnsarForm('${a.id}')"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-danger btn-sm" onclick="Modules.deleteAnsar('${a.id}')"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    `).join('') || '<tr><td colspan="7" class="text-center text-muted">কোনো তথ্য নেই</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            },
+
+            openAnsarForm(id = null) {
+                const a = id ? AppState.data.ansar_vdp.find(x => x.id === id) : null;
+                const body = `
+                    <div class="grid-3">
+                        <div class="form-group"><label class="form-label">AVMIS/VDP ID *</label><input type="text" id="av-id" class="form-control" value="${a?.vdpId || ''}"></div>
+                        <div class="form-group"><label class="form-label">সদস্যের নাম *</label><input type="text" id="av-name" class="form-control" value="${a?.name || ''}"></div>
+                        <div class="form-group"><label class="form-label">প্লাটুন নম্বর</label><input type="text" id="av-platoon" class="form-control" value="${a?.platoon || ''}"></div>
+                        <div class="form-group"><label class="form-label">পদবি</label><input type="text" id="av-desig" class="form-control" value="${a?.designation || ''}"></div>
+                        <div class="form-group"><label class="form-label">ইউনিয়ন</label><input type="text" id="av-union" class="form-control" value="${a?.union || ''}"></div>
+                        <div class="form-group"><label class="form-label">ওয়ার্ড</label><input type="text" id="av-ward" class="form-control" value="${a?.ward || ''}"></div>
+                        <div class="form-group"><label class="form-label">উপজেলা</label><input type="text" id="av-upazila" class="form-control" value="${a?.upazila || ''}"></div>
+                        <div class="form-group"><label class="form-label">জেলা</label><input type="text" id="av-dist" class="form-control" value="${a?.dist || ''}"></div>
+                        <div class="form-group"><label class="form-label">প্রশিক্ষণের নাম</label><input type="text" id="av-train" class="form-control" value="${a?.training || ''}"></div>
+                        <div class="form-group"><label class="form-label">প্রশিক্ষণের তারিখ</label><input type="date" id="av-tdate" class="form-control" value="${a?.trainingDate || ''}"></div>
+                        <div class="form-group"><label class="form-label">কর্মস্থল / ডিউটি স্থান</label><input type="text" id="av-work" class="form-control" value="${a?.workplace || ''}"></div>
+                        <div class="form-group"><label class="form-label">কমান্ডার</label><input type="text" id="av-cmd" class="form-control" value="${a?.commander || ''}"></div>
+                    </div>
+                `;
+                UI.openModal(a ? 'Ansar/VDP তথ্য সম্পাদনা' : 'নতুন Ansar/VDP সদস্য', body, `<button class="btn btn-secondary" id="save-av-btn">সংরক্ষণ</button>`);
+                document.getElementById('save-av-btn').onclick = async () => {
+                    const data = {
+                        id: a ? a.id : UI.generateId('AV'),
+                        orgId: AppState.activeOrgId,
+                        vdpId: document.getElementById('av-id').value,
+                        name: document.getElementById('av-name').value,
+                        platoon: document.getElementById('av-platoon').value,
+                        designation: document.getElementById('av-desig').value,
+                        union: document.getElementById('av-union').value,
+                        ward: document.getElementById('av-ward').value,
+                        upazila: document.getElementById('av-upazila').value,
+                        dist: document.getElementById('av-dist').value,
+                        training: document.getElementById('av-train').value,
+                        trainingDate: document.getElementById('av-tdate').value,
+                        workplace: document.getElementById('av-work').value,
+                        commander: document.getElementById('av-cmd').value
+                    };
+                    await StorageAdapter.put('ansar_vdp', data);
+                    AppState.data.ansar_vdp = await StorageAdapter.getAll('ansar_vdp');
+                    UI.closeModal();
+                    UI.toast('সংরক্ষিত হয়েছে');
+                    this.renderAnsarVdp(document.getElementById('workspace'));
+                };
+            },
+
+            async deleteAnsar(id) {
+                if (!confirm('মুছে ফেলবেন?')) return;
+                await StorageAdapter.delete('ansar_vdp', id);
+                AppState.data.ansar_vdp = await StorageAdapter.getAll('ansar_vdp');
+                this.renderAnsarVdp(document.getElementById('workspace'));
+            },
+
+            /* ---------------- 5.8 NOTICE BOARD ---------------- */
+            renderNotices(container) {
+                const notices = App.getOrgData('notices').slice().reverse();
+                container.innerHTML = `
+                    <div class="card mb-4 flex justify-between items-center">
+                        <h4 class="font-bold">নোটিশ বোর্ড (Notice Board)</h4>
+                        <button class="btn btn-secondary btn-sm" onclick="Modules.openNoticeForm()"><i class="fas fa-plus"></i> নতুন নোটিশ</button>
+                    </div>
+                    <div class="grid-2">
+                        ${notices.map(n => `
+                            <div class="card" style="${n.isUrgent ? 'border-left: 4px solid var(--danger);' : ''}">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="badge ${n.isUrgent ? 'badge-danger' : 'badge-info'}">${n.type}</span>
+                                    <button class="btn btn-danger btn-sm" onclick="Modules.deleteNotice('${n.id}')"><i class="fas fa-trash"></i></button>
+                                </div>
+                                <h4 class="font-bold mb-1">${n.title}</h4>
+                                <p class="text-xs text-muted mb-2"><i class="fas fa-calendar"></i> ${n.date} | <i class="fas fa-clock"></i> ${n.time || '-'} | <i class="fas fa-map-marker-alt"></i> ${n.location || '-'}</p>
+                                <p class="text-sm">${n.details}</p>
+                            </div>
+                        `).join('') || '<div class="card"><p class="text-muted">কোনো নোটিশ নেই।</p></div>'}
+                    </div>
+                `;
+            },
+
+            openNoticeForm() {
+                const body = `
+                    <div class="form-group"><label class="form-label">নোটিশের শিরোনাম *</label><input type="text" id="nf-title" class="form-control"></div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">নোটিশের ধরন</label>
+                            <select id="nf-type" class="form-control">
+                                <option value="সাধারণ নোটিশ">সাধারণ নোটিশ</option>
+                                <option value="জরুরি নোটিশ">জরুরি নোটিশ</option>
+                                <option value="সভার নোটিশ">সভার নোটিশ</option>
+                                <option value="প্রশিক্ষণের নোটিশ">প্রশিক্ষণের নোটিশ</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label class="form-label">তারিখ</label><input type="date" id="nf-date" class="form-control" value="${new Date().toISOString().split('T')[0]}"></div>
+                        <div class="form-group"><label class="form-label">সময়</label><input type="text" id="nf-time" class="form-control" placeholder="যেমন: বিকাল ৪:০০ টা"></div>
+                        <div class="form-group"><label class="form-label">স্থান</label><input type="text" id="nf-loc" class="form-control"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">বিস্তারিত বিবরণ</label><textarea id="nf-details" class="form-control" rows="3"></textarea></div>
+                    <label style="cursor:pointer;"><input type="checkbox" id="nf-urgent"> ড্যাশবোর্ডের উপরে জরুরি ব্যানার হিসেবে দেখান</label>
+                `;
+                UI.openModal('নতুন নোটিশ প্রকাশ', body, `<button class="btn btn-secondary" id="save-notice-btn">প্রকাশ করুন</button>`);
+                document.getElementById('save-notice-btn').onclick = async () => {
+                    const title = document.getElementById('nf-title').value.trim();
+                    if (!title) return alert('শিরোনাম দিন');
+                    const data = {
+                        id: UI.generateId('NOT'),
+                        orgId: AppState.activeOrgId,
+                        title,
+                        type: document.getElementById('nf-type').value,
+                        date: document.getElementById('nf-date').value,
+                        time: document.getElementById('nf-time').value,
+                        location: document.getElementById('nf-loc').value,
+                        details: document.getElementById('nf-details').value,
+                        isUrgent: document.getElementById('nf-urgent').checked
+                    };
+                    await StorageAdapter.put('notices', data);
+                    AppState.data.notices = await StorageAdapter.getAll('notices');
+                    App.renderUrgentBanner();
+                    UI.closeModal();
+                    UI.toast('নোটিশ প্রকাশিত হয়েছে');
+                    this.renderNotices(document.getElementById('workspace'));
+                };
+            },
+
+            async deleteNotice(id) {
+                await StorageAdapter.delete('notices', id);
+                AppState.data.notices = await StorageAdapter.getAll('notices');
+                App.renderUrgentBanner();
+                this.renderNotices(document.getElementById('workspace'));
+            },
+
+            /* ---------------- 5.9 REPORTS ---------------- */
+            renderReports(container) {
+                const members = App.getOrgData('members');
+                const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+'];
+                const bgCounts = bloodGroups.map(bg => ({
+                    bg,
+                    count: members.filter(m => m.bloodGroup === bg).length
+                }));
+
+                container.innerHTML = `
+                    <div class="card mb-4 flex justify-between items-center no-print">
+                        <h4 class="font-bold">পরিসংখ্যান ও রিপোর্ট (Analytics & Reports)</h4>
+                        <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="fas fa-print"></i> রিপোর্ট প্রিন্ট</button>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <h4 class="font-bold mb-3">রক্তের গ্রুপভিত্তিক সদস্য সংখ্যা</h4>
+                            <table>
+                                <thead><tr><th>রক্তের গ্রুপ</th><th>সদস্য সংখ্যা</th></tr></thead>
+                                <tbody>
+                                    ${bgCounts.map(item => `<tr><td><strong>${item.bg}</strong></td><td>${item.count} জন</td></tr>`).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card">
+                            <h4 class="font-bold mb-3">সদস্যদের সারসংক্ষেপ</h4>
+                            <table>
+                                <tbody>
+                                    <tr><td>মোট নিবন্ধিত সদস্য</td><td><strong>${members.length} জন</strong></td></tr>
+                                    <tr><td>সক্রিয় সদস্য (Active)</td><td><strong>${members.filter(m=>m.status==='Active').length} জন</strong></td></tr>
+                                    <tr><td>নিষ্ক্রিয় সদস্য (Inactive)</td><td><strong>${members.filter(m=>m.status!=='Active').length} জন</strong></td></tr>
+                                    <tr><td>পুরুষ সদস্য</td><td><strong>${members.filter(m=>m.gender==='পুরুষ').length} জন</strong></td></tr>
+                                    <tr><td>নারী সদস্য</td><td><strong>${members.filter(m=>m.gender==='নারী').length} জন</strong></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            },
+
+            /* ---------------- 5.10 NOTES ---------------- */
+            renderNotes(container) {
+                const notes = App.getOrgData('notes').slice().reverse();
+                container.innerHTML = `
+                    <div class="card mb-4 flex justify-between items-center">
+                        <h4 class="font-bold">নোটস (Notes)</h4>
+                        <button class="btn btn-secondary btn-sm" onclick="Modules.openNoteForm()"><i class="fas fa-plus"></i> নতুন নোট</button>
+                    </div>
+                    <div class="grid-3">
+                        ${notes.map(n => `
+                            <div class="card">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="badge badge-info">${n.category || 'সাধারণ'}</span>
+                                    <button class="btn btn-danger btn-sm" onclick="Modules.deleteNote('${n.id}')"><i class="fas fa-trash"></i></button>
+                                </div>
+                                <h4 class="font-bold mb-1">${n.title}</h4>
+                                <p class="text-xs text-muted mb-2">${n.date}</p>
+                                <p class="text-sm">${n.content}</p>
+                            </div>
+                        `).join('') || '<div class="card"><p class="text-muted">কোনো নোট সংরক্ষিত নেই।</p></div>'}
+                    </div>
+                `;
+            },
+
+            openNoteForm() {
+                const body = `
+                    <div class="form-group"><label class="form-label">নোটের শিরোনাম *</label><input type="text" id="note-title" class="form-control"></div>
+                    <div class="form-group"><label class="form-label">ক্যাটাগরি</label><input type="text" id="note-cat" class="form-control" placeholder="যেমন: মিটিং নোট, পরিকল্পনা"></div>
+                    <div class="form-group"><label class="form-label">বিস্তারিত লেখা</label><textarea id="note-content" class="form-control" rows="4"></textarea></div>
+                `;
+                UI.openModal('নতুন নোট তৈরি', body, `<button class="btn btn-secondary" id="save-note-btn">সংরক্ষণ</button>`);
+                document.getElementById('save-note-btn').onclick = async () => {
+                    const title = document.getElementById('note-title').value.trim();
+                    if (!title) return alert('শিরোনাম দিন');
+                    await StorageAdapter.put('notes', {
+                        id: UI.generateId('NOTE'),
+                        orgId: AppState.activeOrgId,
+                        title,
+                        category: document.getElementById('note-cat').value,
+                        content: document.getElementById('note-content').value,
+                        date: new Date().toISOString().split('T')[0]
+                    });
+                    AppState.data.notes = await StorageAdapter.getAll('notes');
+                    UI.closeModal();
+                    UI.toast('নোট সংরক্ষিত হয়েছে');
+                    this.renderNotes(document.getElementById('workspace'));
+                };
+            },
+
+            async deleteNote(id) {
+                await StorageAdapter.delete('notes', id);
+                AppState.data.notes = await StorageAdapter.getAll('notes');
+                this.renderNotes(document.getElementById('workspace'));
+            },
+
+            /* ---------------- 5.11 CUSTOM FIELD BUILDER ---------------- */
+            renderCustomFields(container) {
+                const fields = App.getOrgData('custom_fields');
+                container.innerHTML = `
+                    <div class="card mb-4 flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold">Custom Field Builder</h4>
+                            <p class="text-xs text-muted">সদস্য ফরমে অতিরিক্ত ফিল্ড যুক্ত করুন (যেমন: NID নম্বর, শার্ট সাইজ ইত্যাদি)</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="Modules.openCustomFieldForm()"><i class="fas fa-plus"></i> নতুন ফিল্ড</button>
+                    </div>
+                    <div class="card">
+                        <table>
+                            <thead><tr><th>ফিল্ডের নাম (Label)</th><th>ধরন (Type)</th><th>আবশ্যক (Required)</th><th>অ্যাকশন</th></tr></thead>
+                            <tbody>
+                                ${fields.map(f => `
+                                    <tr>
+                                        <td><strong>${f.label}</strong></td>
+                                        <td>${f.type}</td>
+                                        <td>${f.required ? 'হ্যাঁ' : 'না'}</td>
+                                        <td><button class="btn btn-danger btn-sm" onclick="Modules.deleteCustomField('${f.id}')"><i class="fas fa-trash"></i></button></td>
+                                    </tr>
+                                `).join('') || '<tr><td colspan="4" class="text-center text-muted">কোনো কাস্টম ফিল্ড তৈরি করা হয়নি।</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            },
+
+            openCustomFieldForm() {
+                const body = `
+                    <div class="form-group"><label class="form-label">ফিল্ডের নাম (Label) *</label><input type="text" id="cf-label" class="form-control" placeholder="যেমন: NID নম্বর / শার্ট সাইজ"></div>
+                    <div class="form-group">
+                        <label class="form-label">ফিল্ডের ধরন (Type)</label>
+                        <select id="cf-type" class="form-control">
+                            <option value="Text">Text</option>
+                            <option value="Number">Number</option>
+                            <option value="Date">Date</option>
+                        </select>
+                    </div>
+                    <label style="cursor:pointer;"><input type="checkbox" id="cf-req"> এটি পূরণ করা বাধ্যতামূলক (Required)</label>
+                `;
+                UI.openModal('নতুন Custom Field', body, `<button class="btn btn-secondary" id="save-cf-btn">তৈরি করুন</button>`);
+                document.getElementById('save-cf-btn').onclick = async () => {
+                    const label = document.getElementById('cf-label').value.trim();
+                    if (!label) return alert('নাম দিন');
+                    await StorageAdapter.put('custom_fields', {
+                        id: UI.generateId('CF'),
+                        orgId: AppState.activeOrgId,
+                        label,
+                        type: document.getElementById('cf-type').value,
+                        required: document.getElementById('cf-req').checked
+                    });
+                    AppState.data.custom_fields = await StorageAdapter.getAll('custom_fields');
+                    UI.closeModal();
+                    UI.toast('কাস্টম ফিল্ড যুক্ত হয়েছে');
+                    this.renderCustomFields(document.getElementById('workspace'));
+                };
+            },
+
+            async deleteCustomField(id) {
+                await StorageAdapter.delete('custom_fields', id);
+                AppState.data.custom_fields = await StorageAdapter.getAll('custom_fields');
+                this.renderCustomFields(document.getElementById('workspace'));
+            },
+
+            /* ---------------- 5.12 ADMIN PROFILE ---------------- */
+            renderProfile(container) {
+                const p = AppState.settings.adminProfile;
+                container.innerHTML = `
+                    <div class="card" style="max-width: 600px; margin: 0 auto;">
+                        <h4 class="font-bold mb-4">পরিচালক / ব্যবহারকারীর প্রোফাইল</h4>
+                        <div class="text-center mb-4">
+                            <img src="${p.photo || UI.getDefaultAvatar(p.name)}" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--secondary);">
+                        </div>
+                        <div class="form-group"><label class="form-label">নাম</label><input type="text" id="prof-name" class="form-control" value="${p.name}"></div>
+                        <div class="form-group"><label class="form-label">পরিচিতি / পদবি</label><input type="text" id="prof-bio" class="form-control" value="${p.bio}"></div>
+                        <div class="grid-2">
+                            <div class="form-group"><label class="form-label">মোবাইল</label><input type="text" id="prof-phone" class="form-control" value="${p.phone}"></div>
+                            <div class="form-group"><label class="form-label">ইমেইল</label><input type="email" id="prof-email" class="form-control" value="${p.email}"></div>
+                        </div>
+                        <div class="form-group"><label class="form-label">প্রোফাইল ছবি পরিবর্তন</label><input type="file" id="prof-photo" class="form-control" accept="image/*"></div>
+                        <button class="btn btn-secondary" id="save-prof-btn"><i class="fas fa-save"></i> প্রোফাইল আপডেট করুন</button>
+                    </div>
+                `;
+                document.getElementById('save-prof-btn').onclick = async () => {
+                    const file = document.getElementById('prof-photo').files[0];
+                    const photo = file ? await UI.readImageAsBase64(file, 300) : p.photo;
+                    AppState.settings.adminProfile = {
+                        name: document.getElementById('prof-name').value,
+                        bio: document.getElementById('prof-bio').value,
+                        phone: document.getElementById('prof-phone').value,
+                        email: document.getElementById('prof-email').value,
+                        photo
+                    };
+                    await StorageAdapter.put('settings', AppState.settings);
+                    UI.toast('প্রোফাইল আপডেট হয়েছে');
+                    this.renderProfile(container);
+                };
+            },
+
+            /* ---------------- 5.13 SETTINGS, MULTI-ORG & BACKUP ---------------- */
+            renderSettings(container) {
+                const s = AppState.settings;
+                container.innerHTML = `
+                    <div class="grid-2">
+                        <!-- Branding & App Settings -->
+                        <div class="card">
+                            <h4 class="font-bold mb-3"><i class="fas fa-palette"></i> ব্র্যান্ডিং ও থিম সেটিংস</h4>
+                            <div class="form-group"><label class="form-label">App Name</label><input type="text" id="set-appname" class="form-control" value="${s.appName}"></div>
+                            <div class="grid-2">
+                                <div class="form-group"><label class="form-label">Short Name</label><input type="text" id="set-short" class="form-control" value="${s.shortName}"></div>
+                                <div class="form-group"><label class="form-label">বাংলা নাম</label><input type="text" id="set-bn" class="form-control" value="${s.bnName}"></div>
+                            </div>
+                            <div class="form-group"><label class="form-label">Tagline</label><input type="text" id="set-tag" class="form-control" value="${s.tagline}"></div>
+                            <div class="grid-2">
+                                <div class="form-group"><label class="form-label">Primary Color</label><input type="color" id="set-pcolor" class="form-control" style="height:42px;" value="${s.primaryColor}"></div>
+                                <div class="form-group"><label class="form-label">Secondary Color</label><input type="color" id="set-scolor" class="form-control" style="height:42px;" value="${s.secondaryColor}"></div>
+                            </div>
+                            <div class="form-group"><label class="form-label">অ্যাপ লোগো আপলোড</label><input type="file" id="set-logo" class="form-control" accept="image/*"></div>
+                            <button class="btn btn-secondary" id="save-branding-btn"><i class="fas fa-save"></i> সেটিংস সংরক্ষণ করুন</button>
+                        </div>
+
+                        <!-- Password & Multiple Organizations -->
+                        <div>
+                            <div class="card mb-4">
+                                <h4 class="font-bold mb-3"><i class="fas fa-key"></i> Shared Password পরিবর্তন</h4>
+                                <div class="form-group">
+                                    <label class="form-label">নতুন লগইন পাসওয়ার্ড</label>
+                                    <input type="text" id="set-new-pwd" class="form-control" value="${s.sharedPassword}">
+                                </div>
+                                <button class="btn btn-warning btn-sm" id="save-pwd-btn">পাসওয়ার্ড আপডেট করুন</button>
+                            </div>
+
+                            <div class="card mb-4">
+                                <h4 class="font-bold mb-3"><i class="fas fa-building"></i> একাধিক সংগঠন (Multiple Organizations)</h4>
+                                <div class="flex gap-2 mb-3">
+                                    <input type="text" id="new-org-name" class="form-control" placeholder="নতুন সংগঠনের নাম লিখুন">
+                                    <button class="btn btn-primary btn-sm" id="add-org-btn">যুক্ত করুন</button>
+                                </div>
+                                <ul style="list-style:none;">
+                                    ${AppState.data.organizations.map(o => `
+                                        <li class="flex justify-between items-center" style="padding: 0.4rem 0; border-bottom: 1px solid var(--border-color);">
+                                            <span>${o.name}</span>
+                                            ${o.id !== 'org_default' ? `<button class="btn btn-danger btn-sm" onclick="Modules.deleteOrg('${o.id}')"><i class="fas fa-trash"></i></button>` : '<span class="badge badge-success">মূল সংগঠন</span>'}
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+
+                            <!-- Backup, Restore & Export -->
+                            <div class="card">
+                                <h4 class="font-bold mb-3"><i class="fas fa-database"></i> ডেটা ব্যাকআপ, রিস্টোর ও এক্সপোর্ট</h4>
+                                <div class="flex gap-2" style="flex-wrap: wrap;">
+                                    <button class="btn btn-primary btn-sm" onclick="Modules.exportJSONBackup()"><i class="fas fa-download"></i> JSON Backup</button>
+                                    <label class="btn btn-info btn-sm" style="cursor:pointer; margin:0;">
+                                        <i class="fas fa-upload"></i> JSON Restore
+                                        <input type="file" id="restore-json-input" accept=".json" class="hidden" onchange="Modules.importJSONRestore(event)">
+                                    </label>
+                                    <button class="btn btn-secondary btn-sm" onclick="Modules.exportMembersCSV()"><i class="fas fa-file-csv"></i> CSV Export</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('save-branding-btn').onclick = async () => {
+                    const logoFile = document.getElementById('set-logo').files[0];
+                    const logo = logoFile ? await UI.readImageAsBase64(logoFile, 200) : s.logo;
+                    AppState.settings.appName = document.getElementById('set-appname').value;
+                    AppState.settings.shortName = document.getElementById('set-short').value;
+                    AppState.settings.bnName = document.getElementById('set-bn').value;
+                    AppState.settings.tagline = document.getElementById('set-tag').value;
+                    AppState.settings.primaryColor = document.getElementById('set-pcolor').value;
+                    AppState.settings.secondaryColor = document.getElementById('set-scolor').value;
+                    AppState.settings.logo = logo;
+
+                    await StorageAdapter.put('settings', AppState.settings);
+                    App.applyBranding();
+                    UI.toast('ব্র্যান্ডিং ও সেটিংস আপডেট হয়েছে');
+                };
+
+                document.getElementById('save-pwd-btn').onclick = async () => {
+                    const newPwd = document.getElementById('set-new-pwd').value.trim();
+                    if (newPwd.length < 4) return alert('পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে');
+                    AppState.settings.sharedPassword = newPwd;
+                    await StorageAdapter.put('settings', AppState.settings);
+                    UI.toast('পাসওয়ার্ড পরিবর্তন হয়েছে! পরবর্তী লগইনে নতুন পাসওয়ার্ড কার্যকর হবে।');
+                };
+
+                document.getElementById('add-org-btn').onclick = async () => {
+                    const name = document.getElementById('new-org-name').value.trim();
+                    if (!name) return;
+                    const newOrg = { id: UI.generateId('ORG'), name, createdAt: new Date().toISOString() };
+                    await StorageAdapter.put('organizations', newOrg);
+                    AppState.data.organizations = await StorageAdapter.getAll('organizations');
+                    App.renderOrgSelector();
+                    this.renderSettings(container);
+                    UI.toast('নতুন সংগঠন যুক্ত হয়েছে');
+                };
+            },
+
+            async deleteOrg(id) {
+                if (!confirm('সংগঠনটি মুছে ফেলবেন?')) return;
+                await StorageAdapter.delete('organizations', id);
+                AppState.data.organizations = await StorageAdapter.getAll('organizations');
+                AppState.activeOrgId = 'org_default';
+                App.renderOrgSelector();
+                this.renderSettings(document.getElementById('workspace'));
+            },
+
+            async exportJSONBackup() {
+                const backup = { version: '1.0', exportedAt: new Date().toISOString(), settings: AppState.settings, data: AppState.data };
+                const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `SMMS_Backup_${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                UI.toast('JSON ব্যাকআপ ডাউনলোড হয়েছে');
+            },
+
+            async importJSONRestore(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    try {
+                        const parsed = JSON.parse(e.target.result);
+                        if (!parsed.data) throw new Error('Invalid backup format');
+                        for (const store of STORES) {
+                            if (store === 'settings' && parsed.settings) {
+                                await StorageAdapter.put('settings', parsed.settings);
+                            } else if (Array.isArray(parsed.data[store])) {
+                                await StorageAdapter.clearStore(store);
+                                for (const item of parsed.data[store]) {
+                                    await StorageAdapter.put(store, item);
+                                }
+                            }
+                        }
+                        UI.toast('ডেটা সফলভাবে রিস্টোর হয়েছে! রিলোড হচ্ছে...');
+                        setTimeout(() => location.reload(), 1200);
+                    } catch (err) {
+                        alert('ব্যাকআপ ফাইলটি সঠিক নয়!');
+                    }
+                };
+                reader.readAsText(file);
+            },
+
+            exportMembersCSV() {
+                const members = App.getOrgData('members');
+                const headers = ['Member ID', 'Bangla Name', 'English Name', 'Designation', 'Blood Group', 'Mobile', 'District', 'Upazila', 'Village', 'Status'];
+                const rows = members.map(m => [
+                    m.id, `"${m.bnName}"`, `"${m.enName}"`, `"${m.designation || ''}"`, m.bloodGroup || '',
+                    `"${m.mobile}"`, `"${m.permAddress?.dist || ''}"`, `"${m.permAddress?.upazila || ''}"`, `"${m.permAddress?.village || ''}"`, m.status
+                ]);
+                const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `SMMS_Members_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                UI.toast('CSV ফাইল ডাউনলোড হয়েছে');
+            }
+        };
+
+        // Start Application
+        window.addEventListener('DOMContentLoaded', () => App.boot());
+    </script>
+</body>
+</html>
